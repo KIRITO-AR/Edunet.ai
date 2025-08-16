@@ -254,6 +254,41 @@ body {
   line-height: 1.4;
 }
 
+/* Registration Form Styles */
+.register-section {
+  text-align: center;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.register-text {
+  color: #6b7280;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.register-toggle-btn {
+  background: none;
+  border: 1px solid #3b82f6;
+  color: #3b82f6;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.875rem;
+}
+
+.register-toggle-btn:hover {
+  background: #3b82f6;
+  color: white;
+}
+
+.register-form {
+  margin-top: 1rem;
+}
+
 /* Dashboard Header Styles */
 .dashboard-header, .admin-header {
   background: white;
