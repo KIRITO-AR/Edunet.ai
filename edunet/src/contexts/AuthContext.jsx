@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { authAPI } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -11,100 +12,126 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userType, setUserType] = useState(null);
   const [user, setUser] = useState(null);
-  const [userType, setUserType] = useState(null); // 'student' or 'admin'
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check for stored user session on component mount
-    const storedUser = localStorage.getItem('edunet_user');
-    const storedUserType = localStorage.getItem('edunet_user_type');
-    
-    if (storedUser && storedUserType) {
-      setUser(JSON.parse(storedUser));
-      setUserType(storedUserType);
-    }
-    setLoading(false);
-  }, []);
-
-  const login = async (email, password, type) => {
-    setLoading(true);
-    try {
-      // Mock authentication - in a real app, this would be an API call
-      const mockUsers = {
-        student: [
-          { 
-            id: 1, 
-            email: 'student@demo.com', 
-            password: 'password', 
-            name: 'John Smith',
-            studentId: 'STU001',
-            location: 'New York',
-            phone: '+1-555-0123',
-            enrolledCourses: [1, 3]
-          },
-          { 
-            id: 2, 
-            email: 'jane@demo.com', 
-            password: 'password', 
-            name: 'Jane Doe',
-            studentId: 'STU002',
-            location: 'California',
-            phone: '+1-555-0124',
-            enrolledCourses: [2]
-          }
-        ],
-        admin: [
-          { 
-            id: 1, 
-            email: 'admin@demo.com', 
-            password: 'admin123', 
-            name: 'Admin User',
-            role: 'Administrator'
-          }
-        ]
-      };
-
-      const users = mockUsers[type] || [];
-      const user = users.find(u => u.email === email && u.password === password);
-
-      if (user) {
-        const userWithoutPassword = { ...user };
-        delete userWithoutPassword.password;
-        
-        setUser(userWithoutPassword);
-        setUserType(type);
-        
-        // Store in localStorage for persistence
-        localStorage.setItem('edunet_user', JSON.stringify(userWithoutPassword));
-        localStorage.setItem('edunet_user_type', type);
-        
-        setLoading(false);
-        return { success: true };
+    // Check for stored authentication on app load
+    const storedAuth = localStorage.getItem('auth');
+    if (storedAuth) {
+      const authData = JSON.parse(storedAuth);
+      if (authData.token) {
+        // Verify token with backend
+        verifyToken(authData.token);
       } else {
         setLoading(false);
-        return { success: false, error: 'Invalid credentials' };
+      }
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const verifyToken = async (token) => {
+    try {
+      const response = await authAPI.getMe(token);
+      const authData = {
+        userType: response.data.userType,
+        user: response.data,
+        token: token
+      };
+      
+      localStorage.setItem('auth', JSON.stringify(authData));
+      setIsAuthenticated(true);
+      setUserType(response.data.userType);
+      setUser(response.data);
+    } catch (error) {
+      // Token is invalid, clear storage
+      localStorage.removeItem('auth');
+      setIsAuthenticated(false);
+      setUserType(null);
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const login = async (email, password, type) => {
+    try {
+      const response = await authAPI.login({ email, password, userType: type });
+      
+      if (response.success) {
+        const authData = {
+          userType: response.data.userType,
+          user: response.data,
+          token: response.data.token
+        };
+
+        localStorage.setItem('auth', JSON.stringify(authData));
+        setIsAuthenticated(true);
+        setUserType(response.data.userType);
+        setUser(response.data);
+
+        return { success: true };
+      } else {
+        return { success: false, error: response.message };
       }
     } catch (error) {
-      setLoading(false);
-      return { success: false, error: 'Login failed' };
+      return { success: false, error: error.message || 'Login failed' };
+    }
+  };
+
+  const register = async (userData) => {
+    try {
+      const response = await authAPI.register(userData);
+      
+      if (response.success) {
+        const authData = {
+          userType: response.data.userType,
+          user: response.data,
+          token: response.data.token
+        };
+
+        localStorage.setItem('auth', JSON.stringify(authData));
+        setIsAuthenticated(true);
+        setUserType(response.data.userType);
+        setUser(response.data);
+
+        return { success: true };
+      } else {
+        return { success: false, error: response.message };
+      }
+    } catch (error) {
+      return { success: false, error: error.message || 'Registration failed' };
     }
   };
 
   const logout = () => {
-    setUser(null);
+    localStorage.removeItem('auth');
+    setIsAuthenticated(false);
     setUserType(null);
-    localStorage.removeItem('edunet_user');
-    localStorage.removeItem('edunet_user_type');
+    setUser(null);
+  };
+
+  const getToken = () => {
+    const storedAuth = localStorage.getItem('auth');
+    if (storedAuth) {
+      const authData = JSON.parse(storedAuth);
+      return authData.token;
+    }
+    return null;
   };
 
   const value = {
-    user,
+    isAuthenticated,
     userType,
+    user,
     loading,
     login,
+    register,
     logout,
-    isAuthenticated: !!user
+    getToken
   };
 
   return (

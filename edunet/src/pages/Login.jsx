@@ -24,7 +24,7 @@ const Login = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   
-  const { login } = useAuth();
+  const { login, register } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -99,40 +99,13 @@ const Login = () => {
     }
 
     try {
-      // In a real app, this would be an API call
-      // For demo purposes, we'll simulate registration
-      const newUser = {
-        id: Date.now(),
-        name: registerData.name,
-        email: registerData.email,
-        password: registerData.password,
-        userType: registerData.userType,
-        phone: registerData.phone,
-        location: registerData.location,
-        studentId: registerData.userType === 'student' ? `STU${Date.now().toString().slice(-6)}` : null,
-        role: registerData.userType === 'admin' ? 'Administrator' : null,
-        dateJoined: new Date().toISOString().split('T')[0],
-        enrolledCourses: [],
-        completedCourses: [],
-        totalSpent: 0,
-        status: 'Active'
-      };
-
-      // Simulate successful registration
-      alert(`Account created successfully! You can now login with:\nEmail: ${registerData.email}\nPassword: ${registerData.password}`);
+      const result = await register(registerData);
       
-      // Reset form and switch to login
-      setRegisterData({
-        name: '',
-        email: '',
-        password: '',
-        confirmPassword: '',
-        userType: 'student',
-        phone: '',
-        location: ''
-      });
-      setIsRegistering(false);
-      setError('');
+      if (result.success) {
+        navigate(registerData.userType === 'admin' ? '/admin' : '/dashboard');
+      } else {
+        setError(result.error || 'Registration failed');
+      }
     } catch (err) {
       setError('Registration failed. Please try again.');
     } finally {
