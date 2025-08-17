@@ -228,7 +228,12 @@ const StudentDashboard = () => {
           {/* Course Grid */}
           <div className="courses-grid">
             {filteredCourses.map(course => (
-              <div key={course._id} className="course-card">
+              <div 
+                key={course._id} 
+                className="course-card"
+                onClick={() => handleCourseClick(course._id)}
+                style={{ cursor: 'pointer' }}
+              >
                 <div className="course-image">
                   <img src={course.image} alt={course.course_title} />
                   <div className="course-level">{course.course_difficulty}</div>
@@ -261,7 +266,10 @@ const StudentDashboard = () => {
                     </div>
                     <button 
                       className="enroll-btn"
-                      onClick={() => handleEnrollment(course._id)}
+                      onClick={(e) => {
+                        e.stopPropagation(); // Prevent card click
+                        handleEnrollment(course._id);
+                      }}
                     >
                       Enroll Now
                     </button>
