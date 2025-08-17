@@ -7,12 +7,14 @@ const {
   updateCourse, 
   deleteCourse,
   enrollCourse,
-  updateProgress
+  updateProgress,
+  getCourseStats
 } = require('../controllers/courseController');
 const { protect, authorize } = require('../middleware/auth');
 
 // Public routes
 router.get('/', getCourses);
+router.get('/stats', getCourseStats);
 router.get('/:id', getCourse);
 
 // Protected routes

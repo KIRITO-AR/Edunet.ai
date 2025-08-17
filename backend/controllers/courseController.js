@@ -6,26 +6,31 @@ const User = require('../models/User');
 // @access  Public
 const getCourses = async (req, res) => {
   try {
-    const { category, level, search, sort } = req.query;
+    const { difficulty, certificate_type, search, sort, organization } = req.query;
     
     let query = { status: 'Active' };
 
-    // Filter by category
-    if (category) {
-      query.category = category;
+    // Filter by difficulty
+    if (difficulty) {
+      query.course_difficulty = difficulty;
     }
 
-    // Filter by level
-    if (level) {
-      query.level = level;
+    // Filter by certificate type
+    if (certificate_type) {
+      query.course_Certificate_type = certificate_type;
+    }
+
+    // Filter by organization
+    if (organization) {
+      query.course_organization = { $regex: organization, $options: 'i' };
     }
 
     // Search functionality
     if (search) {
       query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { 'instructor.name': { $regex: search, $options: 'i' } }
+        { course_title: { $regex: search, $options: 'i' } },
+        { course_organization: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } }
       ];
     }
 
@@ -35,9 +40,11 @@ const getCourses = async (req, res) => {
     } else if (sort === 'price-high') {
       sortOption = { price: -1 };
     } else if (sort === 'rating') {
-      sortOption = { rating: -1 };
+      sortOption = { course_rating: -1 };
     } else if (sort === 'students') {
-      sortOption = { students: -1 };
+      sortOption = { course_students_enrolled: -1 };
+    } else if (sort === 'title') {
+      sortOption = { course_title: 1 };
     } else {
       sortOption = { createdAt: -1 };
     }
@@ -195,10 +202,6 @@ const enrollCourse = async (req, res) => {
 
     await user.save();
 
-    // Update course students count
-    course.students += 1;
-    await course.save();
-
     res.json({
       success: true,
       message: 'Successfully enrolled in course',
@@ -273,6 +276,53 @@ const updateProgress = async (req, res) => {
   }
 };
 
+// @desc    Get course statistics
+// @route   GET /api/courses/stats
+// @access  Public
+const getCourseStats = async (req, res) => {
+  try {
+    const totalCourses = await Course.countDocuments({ status: 'Active' });
+    const avgRating = await Course.aggregate([
+      { $match: { status: 'Active' } },
+      { $group: { _id: null, avgRating: { $avg: '$course_rating' } } }
+    ]);
+
+    const difficultyStats = await Course.aggregate([
+      { $match: { status: 'Active' } },
+      { $group: { _id: '$course_difficulty', count: { $sum: 1 } } }
+    ]);
+
+    const certificateTypeStats = await Course.aggregate([
+      { $match: { status: 'Active' } },
+      { $group: { _id: '$course_Certificate_type', count: { $sum: 1 } } }
+    ]);
+
+    const topOrganizations = await Course.aggregate([
+      { $match: { status: 'Active' } },
+      { $group: { _id: '$course_organization', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 10 }
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        totalCourses,
+        avgRating: avgRating[0]?.avgRating || 0,
+        difficultyStats,
+        certificateTypeStats,
+        topOrganizations
+      }
+    });
+  } catch (error) {
+    console.error('Get course stats error:', error);
+    res.status(500).json({ 
+      message: 'Server error', 
+      error: error.message 
+    });
+  }
+};
+
 module.exports = {
   getCourses,
   getCourse,
@@ -280,5 +330,6 @@ module.exports = {
   updateCourse,
   deleteCourse,
   enrollCourse,
-  updateProgress
+  updateProgress,
+  getCourseStats
 };

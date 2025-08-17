@@ -1,66 +1,61 @@
 const mongoose = require('mongoose');
 
 const courseSchema = new mongoose.Schema({
-  title: {
+  courseId: {
+    type: Number,
+    required: [true, 'Course ID is required'],
+    unique: true
+  },
+  course_title: {
     type: String,
     required: [true, 'Course title is required'],
     trim: true
   },
+  course_organization: {
+    type: String,
+    required: [true, 'Course organization is required'],
+    trim: true
+  },
+  course_Certificate_type: {
+    type: String,
+    required: [true, 'Certificate type is required'],
+    enum: ['COURSE', 'SPECIALIZATION', 'PROFESSIONAL CERTIFICATE']
+  },
+  course_rating: {
+    type: Number,
+    required: [true, 'Course rating is required'],
+    min: 0,
+    max: 5
+  },
+  course_difficulty: {
+    type: String,
+    required: [true, 'Course difficulty is required'],
+    enum: ['Beginner', 'Intermediate', 'Advanced', 'Mixed']
+  },
+  course_students_enrolled: {
+    type: String,
+    required: [true, 'Students enrolled is required'],
+    trim: true
+  },
+  // Additional fields for enhanced functionality
   description: {
     type: String,
-    required: [true, 'Course description is required']
-  },
-  category: {
-    type: String,
-    required: [true, 'Course category is required'],
-    enum: ['Programming', 'Design', 'Business', 'Marketing', 'Data Science', 'AI/ML']
-  },
-  level: {
-    type: String,
-    required: [true, 'Course level is required'],
-    enum: ['Beginner', 'Intermediate', 'Advanced']
-  },
-  instructor: {
-    name: {
-      type: String,
-      required: [true, 'Instructor name is required']
-    },
-    bio: {
-      type: String,
-      required: [true, 'Instructor bio is required']
-    },
-    expertise: [{
-      type: String
-    }]
+    default: 'Comprehensive course covering essential topics and skills.'
   },
   price: {
     type: Number,
-    required: [true, 'Course price is required'],
+    default: 49.99,
     min: [0, 'Price cannot be negative']
   },
   duration: {
     type: Number,
-    required: [true, 'Course duration is required'],
+    default: 20,
     min: [1, 'Duration must be at least 1 hour']
   },
   lessons: {
     type: Number,
-    required: [true, 'Number of lessons is required'],
+    default: 10,
     min: [1, 'Must have at least 1 lesson']
-  },
-  students: {
-    type: Number,
-    default: 0
-  },
-  rating: {
-    type: Number,
-    default: 0,
-    min: 0,
-    max: 5
-  },
-  reviews: {
-    type: Number,
-    default: 0
   },
   image: {
     type: String,
@@ -107,6 +102,27 @@ courseSchema.virtual('formattedPrice').get(function() {
 // Virtual for formatted duration
 courseSchema.virtual('formattedDuration').get(function() {
   return `${this.duration} hours`;
+});
+
+// Virtual for parsed students enrolled (convert "5.3k" to number)
+courseSchema.virtual('studentsEnrolledNumber').get(function() {
+  const studentsStr = this.course_students_enrolled;
+  if (!studentsStr) return 0;
+  
+  const match = studentsStr.match(/^([\d.]+)([km])?$/i);
+  if (!match) return 0;
+  
+  const number = parseFloat(match[1]);
+  const multiplier = match[2]?.toLowerCase();
+  
+  if (multiplier === 'k') return number * 1000;
+  if (multiplier === 'm') return number * 1000000;
+  return number;
+});
+
+// Virtual for formatted students enrolled
+courseSchema.virtual('formattedStudentsEnrolled').get(function() {
+  return this.course_students_enrolled;
 });
 
 // Ensure virtual fields are serialized

@@ -70,6 +70,12 @@ export const coursesAPI = {
     return handleResponse(response);
   },
 
+  // Get course statistics
+  getCourseStats: async () => {
+    const response = await fetch(`${API_BASE_URL}/courses/stats`);
+    return handleResponse(response);
+  },
+
   // Get single course
   getCourse: async (courseId) => {
     const response = await fetch(`${API_BASE_URL}/courses/${courseId}`);

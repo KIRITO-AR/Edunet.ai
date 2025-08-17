@@ -1,13 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { 
-  students, 
-  courses, 
-  enrollments, 
-  getEnrolledStudents, 
-  getStudentsByLocation,
-  getCoursesByCategory 
-} from '../data/mockData';
+import { coursesAPI, adminAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import { 
   LogOut, 
@@ -22,7 +15,8 @@ import {
   UserCheck,
   Award,
   Calendar,
-  TrendingUp
+  TrendingUp,
+  Loader
 } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -31,6 +25,35 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [courseStats, setCourseStats] = useState(null);
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      const [coursesResponse, statsResponse, studentsResponse] = await Promise.all([
+        coursesAPI.getCourses(),
+        coursesAPI.getCourseStats(),
+        adminAPI.getUsers({}, user.token)
+      ]);
+
+      setCourses(coursesResponse.data);
+      setCourseStats(statsResponse.data);
+      setStudents(studentsResponse.data);
+    } catch (err) {
+      setError('Failed to fetch dashboard data');
+      console.error('Error fetching dashboard data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -40,32 +63,35 @@ const AdminDashboard = () => {
   // Calculate statistics
   const totalStudents = students.length;
   const totalCourses = courses.length;
-  const totalEnrollments = enrollments.length;
-  const totalRevenue = students.reduce((sum, student) => sum + student.totalSpent, 0);
-  const locationStats = getStudentsByLocation();
-  const categoryStats = getCoursesByCategory();
-
-  // Popular courses (by enrollment count)
-  const courseEnrollmentCounts = {};
-  enrollments.forEach(enrollment => {
-    courseEnrollmentCounts[enrollment.courseId] = (courseEnrollmentCounts[enrollment.courseId] || 0) + 1;
-  });
-
-  const popularCourses = courses
-    .map(course => ({
-      ...course,
-      enrollmentCount: courseEnrollmentCounts[course.id] || 0
-    }))
-    .sort((a, b) => b.enrollmentCount - a.enrollmentCount)
-    .slice(0, 5);
+  const totalEnrollments = students.reduce((sum, student) => sum + (student.enrolledCourses?.length || 0), 0);
+  const totalRevenue = students.reduce((sum, student) => sum + (student.totalSpent || 0), 0);
 
   // Filter students based on search
   const filteredStudents = students.filter(student =>
-    student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    student.studentId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    student.location.toLowerCase().includes(searchTerm.toLowerCase())
+    student.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    student.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    student.studentId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    student.location?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <Loader size={48} className="loading-spinner" />
+        <p>Loading dashboard...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="error-container">
+        <h3>Error</h3>
+        <p>{error}</p>
+        <button onClick={fetchDashboardData}>Try Again</button>
+      </div>
+    );
+  }
 
   const renderOverview = () => (
     <div className="overview-content">
@@ -114,52 +140,58 @@ const AdminDashboard = () => {
 
       {/* Charts Section */}
       <div className="charts-section">
-        <div className="chart-card">
-          <h3>Students by Location</h3>
-          <div className="location-stats">
-            {Object.entries(locationStats).map(([country, count]) => (
-              <div key={country} className="location-item">
-                <MapPin size={16} />
-                <span className="country">{country}</span>
-                <span className="count">{count} students</span>
+        {courseStats && (
+          <>
+            <div className="chart-card">
+              <h3>Courses by Difficulty</h3>
+              <div className="difficulty-stats">
+                {courseStats.difficultyStats.map(({ _id, count }) => (
+                  <div key={_id} className="difficulty-item">
+                    <span className="difficulty">{_id}</span>
+                    <div className="difficulty-bar">
+                      <div 
+                        className="difficulty-fill" 
+                        style={{ width: `${(count / totalCourses) * 100}%` }}
+                      ></div>
+                    </div>
+                    <span className="count">{count}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        <div className="chart-card">
-          <h3>Popular Courses</h3>
-          <div className="popular-courses">
-            {popularCourses.map((course, index) => (
-              <div key={course.id} className="popular-course-item">
-                <div className="rank">#{index + 1}</div>
-                <div className="course-info">
-                  <h4>{course.title}</h4>
-                  <p>{course.enrollmentCount} enrollments</p>
-                </div>
-                <div className="revenue">${course.price * course.enrollmentCount}</div>
+            <div className="chart-card">
+              <h3>Courses by Certificate Type</h3>
+              <div className="certificate-stats">
+                {courseStats.certificateTypeStats.map(({ _id, count }) => (
+                  <div key={_id} className="certificate-item">
+                    <span className="certificate-type">{_id}</span>
+                    <div className="certificate-bar">
+                      <div 
+                        className="certificate-fill" 
+                        style={{ width: `${(count / totalCourses) * 100}%` }}
+                      ></div>
+                    </div>
+                    <span className="count">{count}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        <div className="chart-card">
-          <h3>Courses by Category</h3>
-          <div className="category-stats">
-            {Object.entries(categoryStats).map(([category, count]) => (
-              <div key={category} className="category-item">
-                <span className="category">{category}</span>
-                <div className="category-bar">
-                  <div 
-                    className="category-fill" 
-                    style={{ width: `${(count / totalCourses) * 100}%` }}
-                  ></div>
-                </div>
-                <span className="count">{count}</span>
+            <div className="chart-card">
+              <h3>Top Organizations</h3>
+              <div className="organization-stats">
+                {courseStats.topOrganizations.map(({ _id, count }) => (
+                  <div key={_id} className="organization-item">
+                    <MapPin size={16} />
+                    <span className="organization">{_id}</span>
+                    <span className="count">{count} courses</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -195,19 +227,19 @@ const AdminDashboard = () => {
           </thead>
           <tbody>
             {filteredStudents.map(student => (
-              <tr key={student.id}>
-                <td>{student.studentId}</td>
+              <tr key={student._id}>
+                <td>{student.studentId || 'N/A'}</td>
                 <td>{student.name}</td>
                 <td>{student.email}</td>
                 <td>
                   <div className="location">
                     <MapPin size={14} />
-                    {student.location}
+                    {student.location || 'N/A'}
                   </div>
                 </td>
-                <td>{student.enrolledCourses.length}</td>
-                <td>${student.totalSpent}</td>
-                <td>{new Date(student.dateJoined).toLocaleDateString()}</td>
+                <td>{student.enrolledCourses?.length || 0}</td>
+                <td>${student.totalSpent || 0}</td>
+                <td>{new Date(student.createdAt).toLocaleDateString()}</td>
                 <td>
                   <button 
                     className="view-btn"
@@ -230,14 +262,16 @@ const AdminDashboard = () => {
       <h3>Course Analytics</h3>
       <div className="courses-analytics">
         {courses.map(course => {
-          const enrolledStudents = getEnrolledStudents(course.id);
+          const enrolledStudents = students.filter(student => 
+            student.enrolledCourses?.some(enrollment => enrollment.courseId === course._id)
+          );
           const revenue = enrolledStudents.length * course.price;
           
           return (
-            <div key={course.id} className="course-analytics-card">
+            <div key={course._id} className="course-analytics-card">
               <div className="course-header">
-                <h4>{course.title}</h4>
-                <span className="course-level">{course.level}</span>
+                <h4>{course.course_title}</h4>
+                <span className="course-level">{course.course_difficulty}</span>
               </div>
               
               <div className="course-stats">
@@ -251,17 +285,19 @@ const AdminDashboard = () => {
                 </div>
                 <div className="stat">
                   <Award size={16} />
-                  <span>{course.rating} rating</span>
+                  <span>{course.course_rating} rating</span>
                 </div>
               </div>
 
               <div className="enrolled-students">
                 <h5>Recent Enrollments:</h5>
                 {enrolledStudents.slice(0, 3).map(student => (
-                  <div key={student.id} className="student-item">
+                  <div key={student._id} className="student-item">
                     <span>{student.name}</span>
-                    <span className="location">{student.location}</span>
-                    <span className="progress">{student.progress}%</span>
+                    <span className="location">{student.location || 'N/A'}</span>
+                    <span className="progress">
+                      {student.enrolledCourses?.find(e => e.courseId === course._id)?.progress || 0}%
+                    </span>
                   </div>
                 ))}
                 {enrolledStudents.length > 3 && (
@@ -344,49 +380,49 @@ const AdminDashboard = () => {
                 <strong>Name:</strong> {selectedStudent.name}
               </div>
               <div className="detail-row">
-                <strong>Student ID:</strong> {selectedStudent.studentId}
+                <strong>Student ID:</strong> {selectedStudent.studentId || 'N/A'}
               </div>
               <div className="detail-row">
                 <strong>Email:</strong> {selectedStudent.email}
               </div>
               <div className="detail-row">
-                <strong>Phone:</strong> {selectedStudent.phone}
+                <strong>Phone:</strong> {selectedStudent.phone || 'N/A'}
               </div>
               <div className="detail-row">
-                <strong>Location:</strong> {selectedStudent.location}
+                <strong>Location:</strong> {selectedStudent.location || 'N/A'}
               </div>
               <div className="detail-row">
-                <strong>Join Date:</strong> {new Date(selectedStudent.dateJoined).toLocaleDateString()}
+                <strong>Join Date:</strong> {new Date(selectedStudent.createdAt).toLocaleDateString()}
               </div>
               <div className="detail-row">
-                <strong>Total Spent:</strong> ${selectedStudent.totalSpent}
+                <strong>Total Spent:</strong> ${selectedStudent.totalSpent || 0}
               </div>
               <div className="detail-row">
-                <strong>Status:</strong> {selectedStudent.status}
+                <strong>Status:</strong> {selectedStudent.status || 'Active'}
               </div>
               
               <h4>Enrolled Courses:</h4>
               <div className="enrolled-courses-list">
-                {selectedStudent.enrolledCourses.map(courseId => {
-                  const course = courses.find(c => c.id === courseId);
+                {selectedStudent.enrolledCourses?.map(enrollment => {
+                  const course = courses.find(c => c._id === enrollment.courseId);
                   return course ? (
-                    <div key={courseId} className="course-item">
-                      {course.title} - ${course.price}
+                    <div key={enrollment.courseId} className="course-item">
+                      {course.course_title} - ${course.price} ({enrollment.progress}% complete)
                     </div>
                   ) : null;
-                })}
+                }) || <p>No enrolled courses</p>}
               </div>
               
-              {selectedStudent.completedCourses.length > 0 && (
+              {selectedStudent.completedCourses?.length > 0 && (
                 <>
                   <h4>Completed Courses:</h4>
                   <div className="completed-courses-list">
-                    {selectedStudent.completedCourses.map(courseId => {
-                      const course = courses.find(c => c.id === courseId);
+                    {selectedStudent.completedCourses.map(completed => {
+                      const course = courses.find(c => c._id === completed.courseId);
                       return course ? (
-                        <div key={courseId} className="course-item completed">
+                        <div key={completed.courseId} className="course-item completed">
                           <Award size={16} />
-                          {course.title}
+                          {course.course_title}
                         </div>
                       ) : null;
                     })}

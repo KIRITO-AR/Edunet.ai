@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { courses, getStudentCourses } from '../data/mockData';
+import { coursesAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import { 
   LogOut, 
@@ -13,51 +13,99 @@ import {
   Filter,
   Play,
   CheckCircle,
-  Award
+  Award,
+  Loader
 } from 'lucide-react';
 
 const StudentDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedLevel, setSelectedLevel] = useState('All');
+  const [selectedDifficulty, setSelectedDifficulty] = useState('All');
+  const [selectedCertificateType, setSelectedCertificateType] = useState('All');
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Get student's enrolled courses
-  const enrolledCourses = getStudentCourses(user.id);
-  const enrolledCourseIds = enrolledCourses.map(course => course.id);
+  // Fetch courses on component mount
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  const fetchCourses = async () => {
+    try {
+      setLoading(true);
+      const response = await coursesAPI.getCourses();
+      setCourses(response.data);
+    } catch (err) {
+      setError('Failed to fetch courses');
+      console.error('Error fetching courses:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Get student's enrolled courses (mock data for now)
+  const enrolledCourses = user.enrolledCourses || [];
+  const enrolledCourseIds = enrolledCourses.map(enrollment => enrollment.courseId);
 
   // Filter available courses (not enrolled)
-  const availableCourses = courses.filter(course => !enrolledCourseIds.includes(course.id));
+  const availableCourses = courses.filter(course => !enrolledCourseIds.includes(course._id));
 
   // Filter courses based on search and filters
   const filteredCourses = availableCourses.filter(course => {
-    const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         course.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         course.instructor.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = course.course_title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         course.course_organization.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         course.description.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesCategory = selectedCategory === 'All' || course.category === selectedCategory;
-    const matchesLevel = selectedLevel === 'All' || course.level === selectedLevel;
+    const matchesDifficulty = selectedDifficulty === 'All' || course.course_difficulty === selectedDifficulty;
+    const matchesCertificateType = selectedCertificateType === 'All' || course.course_Certificate_type === selectedCertificateType;
 
-    return matchesSearch && matchesCategory && matchesLevel;
+    return matchesSearch && matchesDifficulty && matchesCertificateType;
   });
 
-  const categories = ['All', ...new Set(courses.map(course => course.category))];
-  const levels = ['All', 'Beginner', 'Intermediate', 'Advanced'];
+  const difficulties = ['All', 'Beginner', 'Intermediate', 'Advanced', 'Mixed'];
+  const certificateTypes = ['All', 'COURSE', 'SPECIALIZATION', 'PROFESSIONAL CERTIFICATE'];
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  const handleEnrollment = (courseId) => {
-    // In a real app, this would make an API call
-    alert(`Enrollment request sent for course ID: ${courseId}. In a real application, this would process the payment and enrollment.`);
+  const handleEnrollment = async (courseId) => {
+    try {
+      await coursesAPI.enrollCourse(courseId, user.token);
+      alert('Successfully enrolled in course!');
+      // Refresh courses to update enrollment status
+      fetchCourses();
+    } catch (err) {
+      alert('Failed to enroll in course. Please try again.');
+      console.error('Enrollment error:', err);
+    }
   };
 
   const handleCourseClick = (courseId) => {
     navigate(`/course/${courseId}`);
   };
+
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <Loader size={48} className="loading-spinner" />
+        <p>Loading courses...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="error-container">
+        <h3>Error</h3>
+        <p>{error}</p>
+        <button onClick={fetchCourses}>Try Again</button>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-container">
@@ -73,7 +121,7 @@ const StudentDashboard = () => {
           <div className="user-info">
             <User size={24} />
             <span>{user.name}</span>
-            <span className="user-id">({user.studentId})</span>
+            <span className="user-id">({user.studentId || user.email})</span>
           </div>
           <button className="logout-btn" onClick={handleLogout}>
             <LogOut size={20} />
@@ -94,42 +142,47 @@ const StudentDashboard = () => {
           <section className="enrolled-courses-section">
             <h3>My Courses</h3>
             <div className="enrolled-courses-grid">
-              {enrolledCourses.map(course => (
-                <div 
-                  key={course.id} 
-                  className="enrolled-course-card"
-                  onClick={() => handleCourseClick(course.id)}
-                >
-                  <div className="course-image">
-                    <img src={course.image} alt={course.title} />
-                    <div className="course-status">
-                      {course.status === 'Completed' ? 
-                        <CheckCircle size={20} className="completed" /> : 
-                        <Play size={20} className="in-progress" />
-                      }
+              {enrolledCourses.map(enrollment => {
+                const course = courses.find(c => c._id === enrollment.courseId);
+                if (!course) return null;
+                
+                return (
+                  <div 
+                    key={enrollment.courseId} 
+                    className="enrolled-course-card"
+                    onClick={() => handleCourseClick(enrollment.courseId)}
+                  >
+                    <div className="course-image">
+                      <img src={course.image} alt={course.course_title} />
+                      <div className="course-status">
+                        {enrollment.status === 'completed' ? 
+                          <CheckCircle size={20} className="completed" /> : 
+                          <Play size={20} className="in-progress" />
+                        }
+                      </div>
+                    </div>
+                    <div className="course-info">
+                      <h4>{course.course_title}</h4>
+                      <p className="instructor">by {course.course_organization}</p>
+                      <div className="progress-section">
+                        <div className="progress-bar">
+                          <div 
+                            className="progress-fill" 
+                            style={{ width: `${enrollment.progress}%` }}
+                          ></div>
+                        </div>
+                        <span className="progress-text">{enrollment.progress}% Complete</span>
+                      </div>
+                      {enrollment.status === 'completed' && (
+                        <div className="completion-badge">
+                          <Award size={16} />
+                          Completed
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <div className="course-info">
-                    <h4>{course.title}</h4>
-                    <p className="instructor">by {course.instructor}</p>
-                    <div className="progress-section">
-                      <div className="progress-bar">
-                        <div 
-                          className="progress-fill" 
-                          style={{ width: `${course.progress}%` }}
-                        ></div>
-                      </div>
-                      <span className="progress-text">{course.progress}% Complete</span>
-                    </div>
-                    {course.status === 'Completed' && (
-                      <div className="completion-badge">
-                        <Award size={16} />
-                        Completed
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -153,20 +206,20 @@ const StudentDashboard = () => {
             <div className="filter-group">
               <Filter size={20} />
               <select 
-                value={selectedCategory} 
-                onChange={(e) => setSelectedCategory(e.target.value)}
+                value={selectedDifficulty} 
+                onChange={(e) => setSelectedDifficulty(e.target.value)}
               >
-                {categories.map(category => (
-                  <option key={category} value={category}>{category}</option>
+                {difficulties.map(difficulty => (
+                  <option key={difficulty} value={difficulty}>{difficulty}</option>
                 ))}
               </select>
               
               <select 
-                value={selectedLevel} 
-                onChange={(e) => setSelectedLevel(e.target.value)}
+                value={selectedCertificateType} 
+                onChange={(e) => setSelectedCertificateType(e.target.value)}
               >
-                {levels.map(level => (
-                  <option key={level} value={level}>{level}</option>
+                {certificateTypes.map(type => (
+                  <option key={type} value={type}>{type}</option>
                 ))}
               </select>
             </div>
@@ -175,29 +228,29 @@ const StudentDashboard = () => {
           {/* Course Grid */}
           <div className="courses-grid">
             {filteredCourses.map(course => (
-              <div key={course.id} className="course-card">
+              <div key={course._id} className="course-card">
                 <div className="course-image">
-                  <img src={course.image} alt={course.title} />
-                  <div className="course-level">{course.level}</div>
+                  <img src={course.image} alt={course.course_title} />
+                  <div className="course-level">{course.course_difficulty}</div>
                 </div>
                 
                 <div className="course-content">
-                  <div className="course-category">{course.category}</div>
-                  <h4>{course.title}</h4>
+                  <div className="course-category">{course.course_Certificate_type}</div>
+                  <h4>{course.course_title}</h4>
                   <p className="course-description">{course.description}</p>
                   
                   <div className="course-meta">
                     <div className="instructor">
                       <User size={16} />
-                      {course.instructor}
+                      {course.course_organization}
                     </div>
                     <div className="duration">
                       <Clock size={16} />
-                      {course.duration}
+                      {course.duration} hours
                     </div>
                     <div className="rating">
                       <Star size={16} />
-                      {course.rating} ({course.totalStudents} students)
+                      {course.course_rating} ({course.course_students_enrolled} students)
                     </div>
                   </div>
                   
@@ -208,7 +261,7 @@ const StudentDashboard = () => {
                     </div>
                     <button 
                       className="enroll-btn"
-                      onClick={() => handleEnrollment(course.id)}
+                      onClick={() => handleEnrollment(course._id)}
                     >
                       Enroll Now
                     </button>
