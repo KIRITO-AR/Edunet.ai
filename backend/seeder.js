@@ -41,13 +41,13 @@ async function seedCourses() {
             duration: Math.floor(Math.random() * 40) + 10, // Random duration between 10 and 50 hours
             lessons: Math.floor(Math.random() * 20) + 5, // Random lessons between 5 and 25
             image: `https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=250&fit=crop&${Math.random()}`, // Random image
-            syllabus: [
-              {
+    syllabus: [
+      {
                 title: 'Introduction',
                 description: 'Overview of the course and learning objectives',
-                duration: 2
-              },
-              {
+        duration: 2
+      },
+      {
                 title: 'Core Concepts',
                 description: 'Fundamental principles and key concepts',
                 duration: 8
@@ -60,26 +60,26 @@ async function seedCourses() {
               {
                 title: 'Final Project',
                 description: 'Capstone project to demonstrate skills',
-                duration: 4
-              }
-            ],
-            learningObjectives: [
+        duration: 4
+      }
+    ],
+    learningObjectives: [
               'Understand fundamental concepts and principles',
               'Apply knowledge to real-world scenarios',
               'Develop practical skills and competencies',
               'Complete hands-on projects and assignments'
-            ],
-            requirements: [
+    ],
+    requirements: [
               'Basic computer skills',
               'Internet connection',
               'Willingness to learn and practice'
-            ],
-            includes: [
+    ],
+    includes: [
               'Video lectures',
               'Downloadable resources',
-              'Certificate of completion',
-              'Lifetime access'
-            ]
+      'Certificate of completion',
+      'Lifetime access'
+    ]
           };
 
           courses.push(course);

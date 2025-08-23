@@ -54,14 +54,30 @@ const StudentDashboard = () => {
 
   // Filter courses based on search and filters
   const filteredCourses = availableCourses.filter(course => {
-    const matchesSearch = course.course_title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         course.course_organization.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         course.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const searchTermLower = searchTerm.toLowerCase().trim();
+    const searchWords = searchTermLower.split(/\s+/).filter(word => word.length > 0);
+    
+    // If no search term, just check filters
+    if (searchWords.length === 0) {
+      const matchesDifficulty = selectedDifficulty === 'All' || course.course_difficulty === selectedDifficulty;
+      const matchesCertificateType = selectedCertificateType === 'All' || course.course_Certificate_type === selectedCertificateType;
+      return matchesDifficulty && matchesCertificateType;
+    }
+
+    // Check if all search words are found in any of the searchable fields
+    const isMatchingSearch = searchWords.every(word => {
+      const titleMatch = course.course_title.toLowerCase().includes(word);
+      const orgMatch = course.course_organization.toLowerCase().includes(word);
+      const descMatch = course.description.toLowerCase().includes(word);
+      const difficultyMatch = course.course_difficulty.toLowerCase().includes(word);
+      const priceMatch = course.price.toString().includes(word);
+      return titleMatch || orgMatch || descMatch || difficultyMatch || priceMatch;
+    });
     
     const matchesDifficulty = selectedDifficulty === 'All' || course.course_difficulty === selectedDifficulty;
     const matchesCertificateType = selectedCertificateType === 'All' || course.course_Certificate_type === selectedCertificateType;
 
-    return matchesSearch && matchesDifficulty && matchesCertificateType;
+    return isMatchingSearch && matchesDifficulty && matchesCertificateType;
   });
 
   const difficulties = ['All', 'Beginner', 'Intermediate', 'Advanced', 'Mixed'];
@@ -197,9 +213,11 @@ const StudentDashboard = () => {
               <Search size={20} className="search-icon" />
               <input
                 type="text"
-                placeholder="Search courses..."
+                placeholder="Search by title, organization, difficulty, or price..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
+                className="search-input"
+                aria-label="Search courses"
               />
             </div>
             
@@ -228,12 +246,7 @@ const StudentDashboard = () => {
           {/* Course Grid */}
           <div className="courses-grid">
             {filteredCourses.map(course => (
-              <div 
-                key={course._id} 
-                className="course-card"
-                onClick={() => handleCourseClick(course._id)}
-                style={{ cursor: 'pointer' }}
-              >
+              <div key={course._id} className="course-card">
                 <div className="course-image">
                   <img src={course.image} alt={course.course_title} />
                   <div className="course-level">{course.course_difficulty}</div>
@@ -266,10 +279,7 @@ const StudentDashboard = () => {
                     </div>
                     <button 
                       className="enroll-btn"
-                      onClick={(e) => {
-                        e.stopPropagation(); // Prevent card click
-                        handleEnrollment(course._id);
-                      }}
+                      onClick={() => handleEnrollment(course._id)}
                     >
                       Enroll Now
                     </button>
