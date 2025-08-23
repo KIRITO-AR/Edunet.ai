@@ -1,0 +1,16 @@
+[tool.poetry]
+name = "edunet-chatbot"
+version = "0.1.0"
+description = "EduNet.ai Chatbot Service"
+
+[tool.poetry.dependencies]
+python = "^3.8"
+fastapi = "^0.68.0"
+uvicorn = "^0.15.0"
+google-generativeai = "^0.3.0"
+python-dotenv = "^0.19.0"
+pydantic = "^1.8.2"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
