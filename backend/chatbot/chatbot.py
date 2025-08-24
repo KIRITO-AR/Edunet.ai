@@ -1,13 +1,40 @@
 import google.generativeai as genai
 import os
+from typing import Optional, Dict, Any
 from dotenv import load_dotenv
 
-# Load environment variables
-load_dotenv()
+# Load environment variables from multiple possible locations
+load_dotenv()  # Current directory
+load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))  # Backend root
+load_dotenv(os.path.join(os.path.dirname(__file__), '..', 'app', '.env'))  # App directory
 
-# Configure Gemini API
-genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
-model = genai.GenerativeModel('gemini-pro')
+# Configure Gemini API - check multiple possible environment variable names
+api_key = os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY')
+if not api_key:
+    raise ValueError("No Gemini API key found. Please set GEMINI_API_KEY or GOOGLE_API_KEY environment variable.")
+
+print(f"Configuring Gemini API with key: {api_key[:10]}...")
+genai.configure(api_key=api_key)  # type: ignore
+
+# Try to initialize the model and test it
+try:
+    model = genai.GenerativeModel('gemini-1.5-flash')  # type: ignore
+    print("Gemini model initialized successfully")
+except Exception as e:
+    print(f"Error initializing Gemini model: {e}")
+    # Fallback to gemini-1.5-flash-8b if flash is not available
+    try:
+        model = genai.GenerativeModel('gemini-1.5-flash-8b')  # type: ignore
+        print("Using Gemini 1.5 Flash 8B as fallback")
+    except Exception as e2:
+        print(f"Error with fallback model: {e2}")
+        # Final fallback to gemini-pro if available
+        try:
+            model = genai.GenerativeModel('gemini-pro')  # type: ignore
+            print("Using Gemini Pro as final fallback")
+        except Exception as e3:
+            print(f"All models failed: {e3}")
+            raise ValueError("No available Gemini models found")
 
 class EduNetChatbot:
     def __init__(self):
@@ -41,7 +68,7 @@ class EduNetChatbot:
         query_lower = query.lower()
         return any(keyword in query_lower for keyword in edu_keywords)
 
-    async def get_response(self, query, course_data=None):
+    async def get_response(self, query: str, course_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         if not self.is_education_related(query):
             return {
                 "response": "I can only assist with education and course-related questions. Please ask something related to courses, learning, or educational content.",
@@ -70,7 +97,7 @@ class EduNetChatbot:
                 "error": str(e)
             }
 
-    def get_course_recommendations(self, user_preferences):
+    def get_course_recommendations(self, user_preferences: Dict[str, Any]) -> Dict[str, Any]:
         try:
             prompt = f"""
             Based on the following user preferences, suggest relevant courses:
