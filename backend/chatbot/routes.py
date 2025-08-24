@@ -6,7 +6,7 @@ from chatbot.chatbot import EduNetChatbot
 from fastapi import APIRouter
 
 # Create a router instead of an app
-app = APIRouter()
+router = APIRouter()
 chatbot = EduNetChatbot()
 
 class ChatRequest(BaseModel):
@@ -14,7 +14,7 @@ class ChatRequest(BaseModel):
     user_type: str  # 'student' or 'admin'
     course_context: Optional[Dict[str, Any]] = None
 
-@app.post("/api/chat")
+@router.post("/api/chat")
 async def chat_endpoint(request: ChatRequest):
     try:
         # Validate user type
@@ -34,7 +34,7 @@ async def chat_endpoint(request: ChatRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/api/course-recommendations")
+@router.post("/api/course-recommendations")
 async def get_recommendations(preferences: Dict[str, Any]):
     try:
         recommendations = chatbot.get_course_recommendations(preferences)

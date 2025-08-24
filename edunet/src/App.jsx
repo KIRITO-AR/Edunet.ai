@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import CourseDetails from './pages/CourseDetails';
+import Chatbot from './components/Chatbot';
 import './App.css';
 
 // Protected Route component
@@ -83,6 +84,9 @@ function AppContent() {
             } 
           />
         </Routes>
+        
+        {/* Show chatbot for authenticated users */}
+        {isAuthenticated && <Chatbot />}
       </div>
     </Router>
   );
