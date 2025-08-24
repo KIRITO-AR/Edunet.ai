@@ -89,6 +89,15 @@ const courseSchema = new mongoose.Schema({
     type: String,
     enum: ['Active', 'Inactive', 'Draft'],
     default: 'Active'
+  },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
+  createdByName: {
+    type: String,
+    required: true
   }
 }, {
   timestamps: true

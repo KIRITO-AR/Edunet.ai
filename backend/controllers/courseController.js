@@ -94,7 +94,14 @@ const getCourse = async (req, res) => {
 // @access  Private/Admin
 const createCourse = async (req, res) => {
   try {
-    const course = await Course.create(req.body);
+    // Add the admin who created the course
+    const courseData = {
+      ...req.body,
+      createdBy: req.user._id,
+      createdByName: req.user.name
+    };
+
+    const course = await Course.create(courseData);
 
     res.status(201).json({
       success: true,
@@ -110,23 +117,58 @@ const createCourse = async (req, res) => {
   }
 };
 
-// @desc    Update course
+// @desc    Get courses created by current admin
+// @route   GET /api/courses/my-courses
+// @access  Private/Admin
+const getMyCourses = async (req, res) => {
+  try {
+    const courses = await Course.find({ createdBy: req.user._id })
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      count: courses.length,
+      data: courses
+    });
+  } catch (error) {
+    console.error('Get my courses error:', error);
+    res.status(500).json({ 
+      message: 'Server error', 
+      error: error.message 
+    });
+  }
+};
+
+// @desc    Update course (only if created by current admin)
 // @route   PUT /api/courses/:id
 // @access  Private/Admin
 const updateCourse = async (req, res) => {
   try {
-    const course = await Course.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true
-    });
+    const course = await Course.findById(req.params.id);
 
     if (!course) {
       return res.status(404).json({ message: 'Course not found' });
     }
 
+    // Check if the current admin created this course
+    if (course.createdBy.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ 
+        message: 'Not authorized to update this course' 
+      });
+    }
+
+    const updatedCourse = await Course.findByIdAndUpdate(
+      req.params.id, 
+      req.body, 
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
     res.json({
       success: true,
-      data: course,
+      data: updatedCourse,
       message: 'Course updated successfully'
     });
   } catch (error) {
@@ -138,7 +180,7 @@ const updateCourse = async (req, res) => {
   }
 };
 
-// @desc    Delete course
+// @desc    Delete course (only if created by current admin)
 // @route   DELETE /api/courses/:id
 // @access  Private/Admin
 const deleteCourse = async (req, res) => {
@@ -149,7 +191,14 @@ const deleteCourse = async (req, res) => {
       return res.status(404).json({ message: 'Course not found' });
     }
 
-    await course.remove();
+    // Check if the current admin created this course
+    if (course.createdBy.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ 
+        message: 'Not authorized to delete this course' 
+      });
+    }
+
+    await Course.findByIdAndDelete(req.params.id);
 
     res.json({
       success: true,
@@ -326,6 +375,7 @@ const getCourseStats = async (req, res) => {
 module.exports = {
   getCourses,
   getCourse,
+  getMyCourses,
   createCourse,
   updateCourse,
   deleteCourse,

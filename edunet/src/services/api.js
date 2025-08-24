@@ -105,6 +105,53 @@ export const coursesAPI = {
     });
     return handleResponse(response);
   },
+
+  // Admin: Get my courses
+  getMyCourses: async (token) => {
+    const response = await fetch(`${API_BASE_URL}/courses/my-courses`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    return handleResponse(response);
+  },
+
+  // Admin: Create course
+  createCourse: async (courseData, token) => {
+    const response = await fetch(`${API_BASE_URL}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(courseData),
+    });
+    return handleResponse(response);
+  },
+
+  // Admin: Update course
+  updateCourse: async (courseId, courseData, token) => {
+    const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(courseData),
+    });
+    return handleResponse(response);
+  },
+
+  // Admin: Delete course
+  deleteCourse: async (courseId, token) => {
+    const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    return handleResponse(response);
+  },
 };
 
 // Admin API calls
@@ -169,3 +216,76 @@ export const healthCheck = async () => {
   const response = await fetch(`${API_BASE_URL}/health`);
   return handleResponse(response);
 };
+
+// Default export with unified API interface
+const api = {
+  // Auth methods
+  register: (userData) => authAPI.register(userData),
+  login: (credentials) => authAPI.login(credentials),
+  getMe: () => {
+    const token = localStorage.getItem('token');
+    return authAPI.getMe(token);
+  },
+  updateProfile: (userData) => {
+    const token = localStorage.getItem('token');
+    return authAPI.updateProfile(userData, token);
+  },
+
+  // Course methods
+  getCourses: (filters) => coursesAPI.getCourses(filters),
+  getCourseStats: () => coursesAPI.getCourseStats(),
+  getCourse: (courseId) => coursesAPI.getCourse(courseId),
+  enrollCourse: (courseId) => {
+    const token = localStorage.getItem('token');
+    return coursesAPI.enrollCourse(courseId, token);
+  },
+  updateProgress: (courseId, progress) => {
+    const token = localStorage.getItem('token');
+    return coursesAPI.updateProgress(courseId, progress, token);
+  },
+
+  // Admin course methods
+  getMyCourses: () => {
+    const token = localStorage.getItem('token');
+    return coursesAPI.getMyCourses(token);
+  },
+  createCourse: (courseData) => {
+    const token = localStorage.getItem('token');
+    return coursesAPI.createCourse(courseData, token);
+  },
+  updateCourse: (courseId, courseData) => {
+    const token = localStorage.getItem('token');
+    return coursesAPI.updateCourse(courseId, courseData, token);
+  },
+  deleteCourse: (courseId) => {
+    const token = localStorage.getItem('token');
+    return coursesAPI.deleteCourse(courseId, token);
+  },
+
+  // Admin methods
+  getUsers: (filters) => {
+    const token = localStorage.getItem('token');
+    return adminAPI.getUsers(filters, token);
+  },
+  getUserById: (userId) => {
+    const token = localStorage.getItem('token');
+    return adminAPI.getUserById(userId, token);
+  },
+  updateUserStatus: (userId, status) => {
+    const token = localStorage.getItem('token');
+    return adminAPI.updateUserStatus(userId, status, token);
+  },
+  getAnalytics: () => {
+    const token = localStorage.getItem('token');
+    return adminAPI.getAnalytics(token);
+  },
+  getCourseAnalytics: () => {
+    const token = localStorage.getItem('token');
+    return adminAPI.getCourseAnalytics(token);
+  },
+
+  // Health check
+  healthCheck: () => healthCheck()
+};
+
+export default api;

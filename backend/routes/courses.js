@@ -3,6 +3,7 @@ const router = express.Router();
 const { 
   getCourses, 
   getCourse, 
+  getMyCourses,
   createCourse, 
   updateCourse, 
   deleteCourse,
@@ -15,15 +16,18 @@ const { protect, authorize } = require('../middleware/auth');
 // Public routes
 router.get('/', getCourses);
 router.get('/stats', getCourseStats);
+
+// Admin routes (specific routes before general ones)
+router.get('/my-courses', protect, authorize('admin'), getMyCourses);
+router.post('/', protect, authorize('admin'), createCourse);
+router.put('/:id', protect, authorize('admin'), updateCourse);
+router.delete('/:id', protect, authorize('admin'), deleteCourse);
+
+// Public route with parameter (must come after specific routes)
 router.get('/:id', getCourse);
 
 // Protected routes
 router.post('/:id/enroll', protect, authorize('student'), enrollCourse);
 router.put('/:id/progress', protect, authorize('student'), updateProgress);
-
-// Admin routes
-router.post('/', protect, authorize('admin'), createCourse);
-router.put('/:id', protect, authorize('admin'), updateCourse);
-router.delete('/:id', protect, authorize('admin'), deleteCourse);
 
 module.exports = router;

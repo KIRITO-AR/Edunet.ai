@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { coursesAPI, adminAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
+import CourseManagement from '../components/CourseManagement';
 import { 
   LogOut, 
   Users, 
@@ -16,7 +17,8 @@ import {
   Award,
   Calendar,
   TrendingUp,
-  Loader
+  Loader,
+  Settings
 } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -357,6 +359,13 @@ const AdminDashboard = () => {
           <BookOpen size={20} />
           Courses
         </button>
+        <button 
+          className={`nav-tab ${activeTab === 'manage-courses' ? 'active' : ''}`}
+          onClick={() => setActiveTab('manage-courses')}
+        >
+          <Settings size={20} />
+          Manage My Courses
+        </button>
       </nav>
 
       {/* Main Content */}
@@ -364,6 +373,7 @@ const AdminDashboard = () => {
         {activeTab === 'overview' && renderOverview()}
         {activeTab === 'students' && renderStudents()}
         {activeTab === 'courses' && renderCourses()}
+        {activeTab === 'manage-courses' && <CourseManagement />}
       </main>
 
       {/* Student Details Modal */}

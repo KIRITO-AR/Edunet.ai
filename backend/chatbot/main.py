@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from routes import app as chatbot_router
+from .routes import router as chatbot_router
 
 app = FastAPI(title="EduNet.ai Chatbot API")
 
