@@ -214,6 +214,7 @@ body {
 
 .input-with-icon {
   position: relative;
+  z-index: 1;
 }
 
 .input-icon {
@@ -222,6 +223,12 @@ body {
   top: 50%;
   transform: translateY(-50%);
   color: #9ca3af;
+  z-index: 10;
+  pointer-events: none;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: transparent !important;
 }
 
 .password-toggle {
@@ -236,6 +243,10 @@ body {
   padding: 0.25rem;
   border-radius: 4px;
   transition: color 0.2s;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .password-toggle:hover {
@@ -249,9 +260,60 @@ body {
   border-radius: 12px;
   font-size: 1rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.9) !important;
   color: #1e293b;
   font-weight: 500;
+  /* Hide browser default icons */
+  background-image: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+/* More aggressive hiding of browser UI elements */
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group input[type="text"],
+.form-group input[type="tel"] {
+  background-image: none !important;
+  background-position: 0 0 !important;
+  background-repeat: no-repeat !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: textfield !important;
+  appearance: none !important;
+}
+
+/* Specifically hide autofill icons */
+.form-group input::-webkit-contacts-auto-fill-button,
+.form-group input::-webkit-credentials-auto-fill-button,
+.form-group input::-webkit-strong-password-auto-fill-button {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  position: absolute !important;
+  right: -9999px !important;
+}
+
+/* Hide password reveal button in Edge/IE */
+.form-group input::-ms-reveal,
+.form-group input::-ms-clear {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Hide Chrome's autofill dropdown arrow */
+.form-group input::-webkit-calendar-picker-indicator,
+.form-group input::-webkit-list-button,
+.form-group input::-webkit-inner-spin-button,
+.form-group input::-webkit-outer-spin-button {
+  display: none !important;
+  visibility: hidden !important;
+  -webkit-appearance: none;
+  margin: 0;
+  width: 0;
+  height: 0;
 }
 
 .form-group input::placeholder {
@@ -271,6 +333,70 @@ body {
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1),
               0 1px 2px rgba(0, 0, 0, 0.05);
   transform: translateY(-1px);
+}
+
+/* Prevent autofill background and ensure no extra icons */
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.9) inset;
+  box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.9) inset;
+  -webkit-text-fill-color: #1e293b;
+  background-image: none !important;
+}
+
+/* Remove any browser validation icons */
+.form-group input:valid,
+.form-group input:invalid {
+  background-image: none !important;
+  box-shadow: none;
+}
+
+/* Hide HTML5 validation bubble */
+.form-group input::-webkit-validation-bubble,
+.form-group input::-webkit-validation-bubble-message,
+.form-group input::-webkit-validation-bubble-icon,
+.form-group input::-webkit-validation-bubble-arrow,
+.form-group input::-webkit-validation-bubble-arrow-clipper,
+.form-group input::-webkit-validation-bubble-heading,
+.form-group input::-webkit-validation-bubble-text-block {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* Force remove any remaining browser UI */
+.form-group input,
+.form-group input:focus,
+.form-group input:hover,
+.form-group input:active {
+  background-repeat: no-repeat !important;
+  background-position: 0 0 !important;
+  background-size: 0 0 !important;
+}
+
+/* Override any browser-specific input styling */
+.form-group input[type="email"]::-webkit-textfield-decoration-container,
+.form-group input[type="password"]::-webkit-textfield-decoration-container {
+  display: none !important;
+}
+
+/* Force complete control over input appearance */
+.form-group input,
+.input-with-icon input {
+  /* Remove any browser-generated pseudo-elements */
+  position: relative !important;
+  background-attachment: scroll !important;
+  background-clip: padding-box !important;
+  /* Ensure no browser icons appear */
+  -webkit-background-composite: source-over !important;
+}
+
+/* Additional safety to hide any remaining browser UI */
+.form-group,
+.input-with-icon {
+  /* Create a new stacking context */
+  isolation: isolate;
 }
 
 .login-btn {
