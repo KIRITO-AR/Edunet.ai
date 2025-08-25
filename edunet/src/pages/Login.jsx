@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Mail, Lock, UserCheck, Shield, Eye, EyeOff, User, Phone, MapPin } from 'lucide-react';
 
@@ -56,7 +56,8 @@ const Login = () => {
       } else {
         setError(result.error || 'Login failed');
       }
-    } catch (err) {
+    } catch (error) {
+      console.error('Login error:', error);
       setError('An unexpected error occurred');
     } finally {
       setLoading(false);
@@ -106,7 +107,8 @@ const Login = () => {
       } else {
         setError(result.error || 'Registration failed');
       }
-    } catch (err) {
+    } catch (error) {
+      console.error('Registration error:', error);
       setError('Registration failed. Please try again.');
     } finally {
       setLoading(false);
