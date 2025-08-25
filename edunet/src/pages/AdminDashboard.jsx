@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { coursesAPI, adminAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
@@ -33,29 +33,61 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
-
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
+      if (!user || !user.token) {
+        throw new Error('No authentication token found');
+      }
+
       setLoading(true);
+      setError(null);
+
       const [coursesResponse, statsResponse, studentsResponse] = await Promise.all([
-        coursesAPI.getCourses(),
-        coursesAPI.getCourseStats(),
-        adminAPI.getUsers({}, user.token)
+        coursesAPI.getCourses(user.token),
+        coursesAPI.getCourseStats(user.token),
+        adminAPI.getUsers({ role: 'student' }, user.token)
       ]);
 
       setCourses(coursesResponse.data);
       setCourseStats(statsResponse.data);
       setStudents(studentsResponse.data);
     } catch (err) {
-      setError('Failed to fetch dashboard data');
+      const errorMessage = err.message === 'No authentication token found'
+        ? 'Please log in again to continue'
+        : 'Failed to fetch dashboard data';
+      
+      setError(errorMessage);
       console.error('Error fetching dashboard data:', err);
+      
+      if (err.message.includes('token') || err.message.includes('unauthorized')) {
+        logout();
+        navigate('/login');
+      }
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, logout, navigate]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchData = async () => {
+      if (!mounted) return;
+      try {
+        await fetchDashboardData();
+      } catch (error) {
+        if (mounted) {
+          console.error('Error in useEffect:', error);
+        }
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      mounted = false;
+    };
+  }, [fetchDashboardData]);
 
   const handleLogout = () => {
     logout();

@@ -5,6 +5,11 @@ const handleResponse = async (response) => {
   const data = await response.json();
   
   if (!response.ok) {
+    if (response.status === 401) {
+      // Clear stored auth data on unauthorized
+      localStorage.removeItem('auth');
+      window.location.href = '/login';
+    }
     throw new Error(data.message || 'Something went wrong');
   }
   
