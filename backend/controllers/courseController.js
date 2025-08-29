@@ -6,7 +6,7 @@ const User = require('../models/User');
 // @access  Public
 const getCourses = async (req, res) => {
   try {
-    const { difficulty, certificate_type, search, sort, organization } = req.query;
+    const { difficulty, certificate_type, category, search, sort, organization } = req.query;
     
     let query = { status: 'Active' };
 
@@ -20,6 +20,11 @@ const getCourses = async (req, res) => {
       query.course_Certificate_type = certificate_type;
     }
 
+    // Filter by category
+    if (category) {
+      query.category = category;
+    }
+
     // Filter by organization
     if (organization) {
       query.course_organization = { $regex: organization, $options: 'i' };
@@ -30,7 +35,8 @@ const getCourses = async (req, res) => {
       query.$or = [
         { course_title: { $regex: search, $options: 'i' } },
         { course_organization: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } }
+        { description: { $regex: search, $options: 'i' } },
+        { category: { $regex: search, $options: 'i' } }
       ];
     }
 

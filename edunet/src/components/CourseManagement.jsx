@@ -14,6 +14,7 @@ const CourseManagement = () => {
     course_organization: '',
     course_Certificate_type: 'COURSE',
     course_difficulty: 'Beginner',
+    category: 'Software',
     course_rating: 4.5,
     course_students_enrolled: '0',
     description: '',
@@ -82,6 +83,7 @@ const CourseManagement = () => {
       course_organization: '',
       course_Certificate_type: 'COURSE',
       course_difficulty: 'Beginner',
+      category: 'Software',
       course_rating: 4.5,
       course_students_enrolled: '0',
       description: '',
@@ -148,6 +150,7 @@ const CourseManagement = () => {
       course_organization: course.course_organization || '',
       course_Certificate_type: course.course_Certificate_type || 'COURSE',
       course_difficulty: course.course_difficulty || 'Beginner',
+      category: course.category || 'Software',
       course_rating: course.course_rating || 4.5,
       course_students_enrolled: course.course_students_enrolled || '0',
       description: course.description || '',
@@ -268,6 +271,25 @@ const CourseManagement = () => {
                       <option value="Intermediate">Intermediate</option>
                       <option value="Advanced">Advanced</option>
                       <option value="Mixed">Mixed</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Category *</label>
+                    <select
+                      name="category"
+                      value={formData.category}
+                      onChange={handleInputChange}
+                      required
+                    >
+                      <option value="Hardware">Hardware</option>
+                      <option value="Software">Software</option>
+                      <option value="Web Development">Web Development</option>
+                      <option value="Programming">Programming</option>
+                      <option value="Data Science">Data Science</option>
+                      <option value="Design">Design</option>
+                      <option value="Marketing">Marketing</option>
+                      <option value="Business">Business</option>
+                      <option value="Other">Other</option>
                     </select>
                   </div>
                   <div className="form-group">
@@ -412,6 +434,7 @@ const CourseManagement = () => {
               </div>
               
               <div className="course-content">
+                <div className="course-category">{course.category || 'Other'}</div>
                 <h3>{course.course_title}</h3>
                 <p className="course-org">{course.course_organization}</p>
                 <p className="course-description">{course.description}</p>

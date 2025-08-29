@@ -32,6 +32,11 @@ const courseSchema = new mongoose.Schema({
     required: [true, 'Course difficulty is required'],
     enum: ['Beginner', 'Intermediate', 'Advanced', 'Mixed']
   },
+  category: {
+    type: String,
+    required: [true, 'Course category is required'],
+    enum: ['Hardware', 'Software', 'Web Development', 'Programming', 'Data Science', 'Design', 'Marketing', 'Business', 'Other']
+  },
   course_students_enrolled: {
     type: String,
     required: [true, 'Students enrolled is required'],

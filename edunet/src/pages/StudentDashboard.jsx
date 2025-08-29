@@ -23,6 +23,7 @@ const StudentDashboard = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
   const [selectedCertificateType, setSelectedCertificateType] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -61,7 +62,8 @@ const StudentDashboard = () => {
     if (searchWords.length === 0) {
       const matchesDifficulty = selectedDifficulty === 'All' || course.course_difficulty === selectedDifficulty;
       const matchesCertificateType = selectedCertificateType === 'All' || course.course_Certificate_type === selectedCertificateType;
-      return matchesDifficulty && matchesCertificateType;
+      const matchesCategory = selectedCategory === 'All' || course.category === selectedCategory;
+      return matchesDifficulty && matchesCertificateType && matchesCategory;
     }
 
     // Check if all search words are found in any of the searchable fields
@@ -70,18 +72,21 @@ const StudentDashboard = () => {
       const orgMatch = course.course_organization.toLowerCase().includes(word);
       const descMatch = course.description.toLowerCase().includes(word);
       const difficultyMatch = course.course_difficulty.toLowerCase().includes(word);
+      const categoryMatch = course.category?.toLowerCase().includes(word);
       const priceMatch = course.price.toString().includes(word);
-      return titleMatch || orgMatch || descMatch || difficultyMatch || priceMatch;
+      return titleMatch || orgMatch || descMatch || difficultyMatch || categoryMatch || priceMatch;
     });
     
     const matchesDifficulty = selectedDifficulty === 'All' || course.course_difficulty === selectedDifficulty;
     const matchesCertificateType = selectedCertificateType === 'All' || course.course_Certificate_type === selectedCertificateType;
+    const matchesCategory = selectedCategory === 'All' || course.category === selectedCategory;
 
-    return isMatchingSearch && matchesDifficulty && matchesCertificateType;
+    return isMatchingSearch && matchesDifficulty && matchesCertificateType && matchesCategory;
   });
 
   const difficulties = ['All', 'Beginner', 'Intermediate', 'Advanced', 'Mixed'];
   const certificateTypes = ['All', 'COURSE', 'SPECIALIZATION', 'PROFESSIONAL CERTIFICATE'];
+  const categories = ['All', 'Hardware', 'Software', 'Web Development', 'Programming', 'Data Science', 'Design', 'Marketing', 'Business', 'Other'];
 
   const handleLogout = () => {
     logout();
@@ -224,8 +229,19 @@ const StudentDashboard = () => {
             <div className="filter-group">
               <Filter size={20} />
               <select 
+                value={selectedCategory} 
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                aria-label="Filter by category"
+              >
+                {categories.map(category => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+              
+              <select 
                 value={selectedDifficulty} 
                 onChange={(e) => setSelectedDifficulty(e.target.value)}
+                aria-label="Filter by difficulty"
               >
                 {difficulties.map(difficulty => (
                   <option key={difficulty} value={difficulty}>{difficulty}</option>
@@ -235,6 +251,7 @@ const StudentDashboard = () => {
               <select 
                 value={selectedCertificateType} 
                 onChange={(e) => setSelectedCertificateType(e.target.value)}
+                aria-label="Filter by certificate type"
               >
                 {certificateTypes.map(type => (
                   <option key={type} value={type}>{type}</option>
@@ -253,7 +270,7 @@ const StudentDashboard = () => {
                 </div>
                 
                 <div className="course-content">
-                  <div className="course-category">{course.course_Certificate_type}</div>
+                  <div className="course-category">{course.category || course.course_Certificate_type}</div>
                   <h4>{course.course_title}</h4>
                   <p className="course-description">{course.description}</p>
                   
