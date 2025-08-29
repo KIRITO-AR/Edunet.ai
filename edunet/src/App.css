@@ -218,22 +218,24 @@ body {
 
 .input-icon {
   position: absolute;
-  left: 1rem;
+  left: 1.25rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #9ca3af;
-  z-index: 10;
+  color: #6b7280;
+  z-index: 1;
   pointer-events: none;
+  width: 20px;
+  height: 20px;
 }
 
 .password-toggle {
   position: absolute;
-  right: 0.75rem;
+  right: 1rem;
   top: 50%;
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: #9ca3af;
+  color: #6b7280;
   cursor: pointer;
   padding: 0.25rem;
   border-radius: 4px;
@@ -242,6 +244,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  height: 24px;
 }
 
 .password-toggle:hover {
@@ -262,9 +266,14 @@ body {
   color: #1e293b;
   font-weight: 500;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  
-  
+}
 
+/* Password input with toggle button needs extra right padding */
+.form-group input[type="password"],
+.input-with-icon input[type="password"],
+.input-with-icon input[type="text"] {
+  padding-right: 3rem;
+  padding-left: 3.75rem;
 }
 
 
@@ -275,7 +284,17 @@ body {
 .form-group input::placeholder {
   color: #94a3b8;
   font-weight: 400;
-  padding-left: 2rem;
+}
+
+/* Ensure input text doesn't overlap with icons */
+.input-with-icon input {
+  text-indent: 0;
+  padding-left: 3.75rem !important;
+}
+
+.input-with-icon input[type="password"],
+.input-with-icon input[type="text"] {
+  padding-right: 3rem !important;
 }
 
 .form-group input:hover {
