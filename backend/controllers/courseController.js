@@ -1,5 +1,6 @@
 const Course = require('../models/Course');
 const User = require('../models/User');
+const path = require('path');
 
 // @desc    Get all courses
 // @route   GET /api/courses
@@ -100,12 +101,36 @@ const getCourse = async (req, res) => {
 // @access  Private/Admin
 const createCourse = async (req, res) => {
   try {
-    // Add the admin who created the course
+    // Prepare course data
     const courseData = {
       ...req.body,
       createdBy: req.user._id,
       createdByName: req.user.name
     };
+
+    // Handle uploaded image
+    if (req.files && req.files.image && req.files.image[0]) {
+      const imageFile = req.files.image[0];
+      courseData.imageFile = {
+        filename: imageFile.filename,
+        originalName: imageFile.originalname,
+        size: imageFile.size,
+        url: `/uploads/images/${imageFile.filename}`
+      };
+      // Use uploaded image instead of URL
+      courseData.image = courseData.imageFile.url;
+    }
+
+    // Handle uploaded files
+    if (req.files && req.files.files) {
+      courseData.attachedFiles = req.files.files.map(file => ({
+        filename: file.filename,
+        originalName: file.originalname,
+        size: file.size,
+        mimetype: file.mimetype,
+        url: `/uploads/files/${file.filename}`
+      }));
+    }
 
     const course = await Course.create(courseData);
 

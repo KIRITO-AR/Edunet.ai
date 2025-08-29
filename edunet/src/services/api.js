@@ -14,8 +14,8 @@ const getAuthToken = () => {
       const authData = JSON.parse(storedAuth);
       return authData.token;
     }
-  } catch (err) {
-    console.error('Error getting auth token:', err);
+  } catch (error) {
+    console.error('Error getting auth token:', error);
     clearAuthData(); // Clear corrupted data
   }
   return null;
@@ -159,12 +159,39 @@ export const coursesAPI = {
     return handleResponse(response);
   },
 
-  // Admin: Create course
-  createCourse: async (courseData) => {
+  // Admin: Create course with file upload
+  createCourse: async (courseData, files = null) => {
+    const formData = new FormData();
+    
+    // Add course data to form data
+    Object.keys(courseData).forEach(key => {
+      if (Array.isArray(courseData[key])) {
+        formData.append(key, JSON.stringify(courseData[key]));
+      } else {
+        formData.append(key, courseData[key]);
+      }
+    });
+    
+    // Add files if provided
+    if (files) {
+      if (files.image) {
+        formData.append('image', files.image);
+      }
+      if (files.attachments && files.attachments.length > 0) {
+        files.attachments.forEach((file) => {
+          formData.append('files', file);
+        });
+      }
+    }
+    
+    const headers = getHeaders(true);
+    // Remove Content-Type for FormData to let browser set it with boundary
+    delete headers['Content-Type'];
+    
     const response = await fetch(`${API_BASE_URL}/courses`, {
       method: 'POST',
-      headers: getHeaders(true),
-      body: JSON.stringify(courseData),
+      headers: headers,
+      body: formData,
     });
     return handleResponse(response);
   },
@@ -275,7 +302,7 @@ const api = {
 
   // Admin course methods
   getMyCourses: coursesAPI.getMyCourses,
-  createCourse: coursesAPI.createCourse,
+  createCourse: (courseData, files) => coursesAPI.createCourse(courseData, files),
   updateCourse: coursesAPI.updateCourse,
   deleteCourse: coursesAPI.deleteCourse,
 

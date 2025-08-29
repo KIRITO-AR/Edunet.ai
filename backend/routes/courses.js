@@ -12,6 +12,7 @@ const {
   getCourseStats
 } = require('../controllers/courseController');
 const { protect, authorize } = require('../middleware/auth');
+const { uploadCourseFiles, handleUploadError } = require('../middleware/upload');
 
 // Public routes
 router.get('/', getCourses);
@@ -19,7 +20,7 @@ router.get('/stats', getCourseStats);
 
 // Admin routes (specific routes before general ones)
 router.get('/my-courses', protect, authorize('admin'), getMyCourses);
-router.post('/', protect, authorize('admin'), createCourse);
+router.post('/', protect, authorize('admin'), uploadCourseFiles, handleUploadError, createCourse);
 router.put('/:id', protect, authorize('admin'), updateCourse);
 router.delete('/:id', protect, authorize('admin'), deleteCourse);
 

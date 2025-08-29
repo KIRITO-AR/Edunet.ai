@@ -9,6 +9,8 @@ const CourseManagement = () => {
   const [success, setSuccess] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingCourse, setEditingCourse] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState([]);
   const [formData, setFormData] = useState({
     course_title: '',
     course_organization: '',
@@ -52,6 +54,22 @@ const CourseManagement = () => {
       ...prev,
       [name]: value
     }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setSelectedImage(file);
+    }
+  };
+
+  const handleFilesChange = (e) => {
+    const files = Array.from(e.target.files);
+    setSelectedFiles(prevFiles => [...prevFiles, ...files]);
+  };
+
+  const removeFile = (index) => {
+    setSelectedFiles(prevFiles => prevFiles.filter((_, i) => i !== index));
   };
 
   const handleArrayChange = (arrayName, index, value) => {
@@ -98,6 +116,8 @@ const CourseManagement = () => {
     });
     setShowAddForm(false);
     setEditingCourse(null);
+    setSelectedImage(null);
+    setSelectedFiles([]);
     setError('');
     setSuccess('');
   };
@@ -130,7 +150,14 @@ const CourseManagement = () => {
           ...processedData,
           courseId: generateCourseId()
         };
-        await api.createCourse(courseData);
+        
+        // Prepare files for upload
+        const files = {
+          image: selectedImage,
+          attachments: selectedFiles
+        };
+        
+        await api.createCourse(courseData, files);
         setSuccess('Course created successfully!');
       }
       
@@ -353,14 +380,64 @@ const CourseManagement = () => {
                 </div>
                 
                 <div className="form-group">
-                  <label>Course Image URL</label>
-                  <input
-                    type="url"
-                    name="image"
-                    value={formData.image}
-                    onChange={handleInputChange}
-                    placeholder="https://example.com/image.jpg"
-                  />
+                  <label>Course Image</label>
+                  <div className="file-upload-section">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      id="course-image"
+                      className="file-input"
+                    />
+                    <label htmlFor="course-image" className="file-upload-btn">
+                      {selectedImage ? selectedImage.name : 'Choose Image'}
+                    </label>
+                    {selectedImage && (
+                      <div className="image-preview">
+                        <img 
+                          src={URL.createObjectURL(selectedImage)} 
+                          alt="Preview" 
+                          className="preview-image"
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <small>Upload an image file (JPG, PNG, GIF) - Max 50MB</small>
+                </div>
+                
+                <div className="form-group">
+                  <label>Course Materials</label>
+                  <div className="file-upload-section">
+                    <input
+                      type="file"
+                      multiple
+                      accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.zip,.rar,.mp4,.avi,.mov"
+                      onChange={handleFilesChange}
+                      id="course-files"
+                      className="file-input"
+                    />
+                    <label htmlFor="course-files" className="file-upload-btn">
+                      Add Files
+                    </label>
+                    {selectedFiles.length > 0 && (
+                      <div className="files-list">
+                        {selectedFiles.map((file, index) => (
+                          <div key={index} className="file-item">
+                            <span className="file-name">{file.name}</span>
+                            <span className="file-size">({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                            <button
+                              type="button"
+                              onClick={() => removeFile(index)}
+                              className="remove-file-btn"
+                            >
+                              <X size={14} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <small>Upload course materials (PDF, DOC, PPT, TXT, ZIP, RAR, Video) - Max 50MB each</small>
                 </div>
               </div>
 

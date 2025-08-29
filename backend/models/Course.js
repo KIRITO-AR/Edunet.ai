@@ -66,6 +66,19 @@ const courseSchema = new mongoose.Schema({
     type: String,
     default: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=250&fit=crop'
   },
+  imageFile: {
+    filename: String,
+    originalName: String,
+    size: Number,
+    url: String
+  },
+  attachedFiles: [{
+    filename: String,
+    originalName: String,
+    size: Number,
+    mimetype: String,
+    url: String
+  }],
   syllabus: [{
     title: {
       type: String,
