@@ -214,12 +214,11 @@ body {
 
 .input-with-icon {
   position: relative;
-  z-index: -1;
 }
 
 .input-icon {
   position: absolute;
-  left: -0.5rem;
+  left: 1rem;
   top: 50%;
   transform: translateY(-50%);
   color: #9ca3af;
