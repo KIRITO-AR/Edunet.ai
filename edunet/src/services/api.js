@@ -1,16 +1,61 @@
 const API_BASE_URL = 'http://localhost:5000/api';
 
+// Helper function to clear authentication data
+const clearAuthData = () => {
+  localStorage.removeItem('auth');
+  console.warn('Authentication data cleared due to errors');
+};
+
+// Helper function to get token from localStorage
+const getAuthToken = () => {
+  try {
+    const storedAuth = localStorage.getItem('auth');
+    if (storedAuth) {
+      const authData = JSON.parse(storedAuth);
+      return authData.token;
+    }
+  } catch (err) {
+    console.error('Error getting auth token:', err);
+    clearAuthData(); // Clear corrupted data
+  }
+  return null;
+};
+
+// Helper function to create headers with authentication
+const getHeaders = (includeAuth = false, customHeaders = {}) => {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...customHeaders
+  };
+
+  if (includeAuth) {
+    const token = getAuthToken();
+    if (token && token !== 'null' && token !== 'undefined') {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  }
+
+  return headers;
+};
+
 // Helper function to handle API responses
 const handleResponse = async (response) => {
-  const data = await response.json();
+  let data;
+  
+  try {
+    data = await response.json();
+  } catch (err) {
+    throw new Error('Invalid response format from server');
+  }
   
   if (!response.ok) {
     if (response.status === 401) {
       // Clear stored auth data on unauthorized
-      localStorage.removeItem('auth');
+      console.warn('Authentication failed, clearing stored data');
+      clearAuthData();
       window.location.href = '/login';
     }
-    throw new Error(data.message || 'Something went wrong');
+    throw new Error(data.message || `HTTP ${response.status}: ${response.statusText}`);
   }
   
   return data;
@@ -88,72 +133,57 @@ export const coursesAPI = {
   },
 
   // Enroll in course
-  enrollCourse: async (courseId, token) => {
+  enrollCourse: async (courseId) => {
     const response = await fetch(`${API_BASE_URL}/courses/${courseId}/enroll`, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
     });
     return handleResponse(response);
   },
 
   // Update course progress
-  updateProgress: async (courseId, progress, token) => {
+  updateProgress: async (courseId, progress) => {
     const response = await fetch(`${API_BASE_URL}/courses/${courseId}/progress`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
       body: JSON.stringify({ progress }),
     });
     return handleResponse(response);
   },
 
   // Admin: Get my courses
-  getMyCourses: async (token) => {
+  getMyCourses: async () => {
     const response = await fetch(`${API_BASE_URL}/courses/my-courses`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
     });
     return handleResponse(response);
   },
 
   // Admin: Create course
-  createCourse: async (courseData, token) => {
+  createCourse: async (courseData) => {
     const response = await fetch(`${API_BASE_URL}/courses`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
       body: JSON.stringify(courseData),
     });
     return handleResponse(response);
   },
 
   // Admin: Update course
-  updateCourse: async (courseId, courseData, token) => {
+  updateCourse: async (courseId, courseData) => {
     const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
       body: JSON.stringify(courseData),
     });
     return handleResponse(response);
   },
 
   // Admin: Delete course
-  deleteCourse: async (courseId, token) => {
+  deleteCourse: async (courseId) => {
     const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
       method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
     });
     return handleResponse(response);
   },
@@ -240,32 +270,14 @@ const api = {
   getCourses: (filters) => coursesAPI.getCourses(filters),
   getCourseStats: () => coursesAPI.getCourseStats(),
   getCourse: (courseId) => coursesAPI.getCourse(courseId),
-  enrollCourse: (courseId) => {
-    const token = localStorage.getItem('token');
-    return coursesAPI.enrollCourse(courseId, token);
-  },
-  updateProgress: (courseId, progress) => {
-    const token = localStorage.getItem('token');
-    return coursesAPI.updateProgress(courseId, progress, token);
-  },
+  enrollCourse: coursesAPI.enrollCourse,
+  updateProgress: coursesAPI.updateProgress,
 
   // Admin course methods
-  getMyCourses: () => {
-    const token = localStorage.getItem('token');
-    return coursesAPI.getMyCourses(token);
-  },
-  createCourse: (courseData) => {
-    const token = localStorage.getItem('token');
-    return coursesAPI.createCourse(courseData, token);
-  },
-  updateCourse: (courseId, courseData) => {
-    const token = localStorage.getItem('token');
-    return coursesAPI.updateCourse(courseId, courseData, token);
-  },
-  deleteCourse: (courseId) => {
-    const token = localStorage.getItem('token');
-    return coursesAPI.deleteCourse(courseId, token);
-  },
+  getMyCourses: coursesAPI.getMyCourses,
+  createCourse: coursesAPI.createCourse,
+  updateCourse: coursesAPI.updateCourse,
+  deleteCourse: coursesAPI.deleteCourse,
 
   // Admin methods
   getUsers: (filters) => {

@@ -9,21 +9,38 @@ const protect = async (req, res, next) => {
       // Get token from header
       token = req.headers.authorization.split(' ')[1];
 
+      // Check if token exists and is not empty
+      if (!token || token === 'null' || token === 'undefined') {
+        return res.status(401).json({ message: 'Not authorized, invalid token format' });
+      }
+
+      // Log token for debugging (first 10 characters only)
+      console.log('Received token:', token.substring(0, 10) + '...');
+
       // Verify token
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
       // Get user from token
       req.user = await User.findById(decoded.id).select('-password');
 
+      if (!req.user) {
+        return res.status(401).json({ message: 'Not authorized, user not found' });
+      }
+
       next();
     } catch (error) {
-      console.error(error);
-      res.status(401).json({ message: 'Not authorized, token failed' });
+      console.error('JWT Authentication Error:', error.message);
+      
+      if (error.name === 'JsonWebTokenError') {
+        return res.status(401).json({ message: 'Not authorized, token is malformed or invalid' });
+      } else if (error.name === 'TokenExpiredError') {
+        return res.status(401).json({ message: 'Not authorized, token has expired' });
+      } else {
+        return res.status(401).json({ message: 'Not authorized, token verification failed' });
+      }
     }
-  }
-
-  if (!token) {
-    res.status(401).json({ message: 'Not authorized, no token' });
+  } else {
+    return res.status(401).json({ message: 'Not authorized, no token provided' });
   }
 };
 

@@ -95,7 +95,7 @@ const StudentDashboard = () => {
 
   const handleEnrollment = async (courseId) => {
     try {
-      await coursesAPI.enrollCourse(courseId, user.token);
+      await coursesAPI.enrollCourse(courseId);
       alert('Successfully enrolled in course!');
       // Refresh courses to update enrollment status
       fetchCourses();
