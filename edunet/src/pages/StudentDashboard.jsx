@@ -17,7 +17,8 @@ import {
   Loader,
   LayoutDashboard,
   GraduationCap,
-  FileText
+  FileText,
+  ArrowLeft
 } from 'lucide-react';
 import Blog from './Blog';
 
@@ -361,6 +362,14 @@ const StudentDashboard = () => {
 
       {activeSection === 'blog' && (
         <div className="blog-section">
+          <div className="blog-header">
+            <button className="back-button" onClick={() => setActiveSection('overview')}>
+              <ArrowLeft size={20} />
+              Back to Dashboard
+            </button>
+            <h2>Frequently Asked Questions</h2>
+            <p>Find answers to common questions about using EduNet.ai</p>
+          </div>
           <Blog />
         </div>
       )}

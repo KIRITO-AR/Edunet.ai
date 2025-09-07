@@ -2558,6 +2558,7 @@ body {
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
+  align-self: flex-start;
 }
 
 .back-button:hover {
@@ -2751,6 +2752,23 @@ body {
   z-index: 1000;
   padding: 1rem;
   overflow-y: auto;
+}
+
+.blog-section .blog-header {
+  text-align: left;
+  margin-bottom: 2rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.blog-section .blog-header h2 {
+  margin: 1rem 0 0.5rem 0;
+  color: #1e293b;
+}
+
+.blog-section .blog-header p {
+  color: #64748b;
+  margin: 0;
 }
 
 .blog-iframe {

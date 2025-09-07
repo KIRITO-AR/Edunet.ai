@@ -114,10 +114,7 @@ const Blog = () => {
           <BookOpen size={48} />
         </div>
         <div className="header-navigation">
-          <button className="back-button" onClick={handleBack}>
-            <ArrowLeft size={20} />
-            Back
-          </button>
+         
         </div>
         <h1>Frequently Asked Questions</h1>
         <p>Find answers to common questions about using EduNet.ai</p>
