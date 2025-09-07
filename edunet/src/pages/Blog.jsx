@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
-import { Search, BookOpen } from 'lucide-react';
+import { Search, BookOpen, ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const Blog = () => {
   const { userType } = useAuth();
+  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -99,6 +101,12 @@ const Blog = () => {
       <div className="blog-header">
         <div className="header-icon">
           <BookOpen size={48} />
+        </div>
+        <div className="header-navigation">
+          <button className="back-button" onClick={() => navigate(-1)}>
+            <ArrowLeft size={20} />
+            Back
+          </button>
         </div>
         <h1>Frequently Asked Questions</h1>
         <p>Find answers to common questions about using EduNet.ai</p>
