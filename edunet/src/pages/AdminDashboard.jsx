@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth';
 import { coursesAPI, adminAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import CourseManagement from '../components/CourseManagement';
+import Blog from './Blog';
 import { 
   LogOut, 
   Users, 
@@ -416,7 +417,7 @@ const AdminDashboard = () => {
         {activeTab === 'manage-courses' && <CourseManagement />}
         {activeTab === 'blog' && (
           <div className="blog-section">
-            <iframe src="/blog" title="Blog" className="blog-iframe"></iframe>
+            <Blog />
           </div>
         )}
       </main>

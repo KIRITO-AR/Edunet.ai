@@ -19,6 +19,7 @@ import {
   GraduationCap,
   FileText
 } from 'lucide-react';
+import Blog from './Blog';
 
 const StudentDashboard = () => {
   const { user, logout } = useAuth();
@@ -360,7 +361,7 @@ const StudentDashboard = () => {
 
       {activeSection === 'blog' && (
         <div className="blog-section">
-          <iframe src="/blog" title="Blog" className="blog-iframe"></iframe>
+          <Blog />
         </div>
       )}
     </div>

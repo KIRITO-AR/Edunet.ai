@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { Search, BookOpen } from 'lucide-react';
 
 const Blog = () => {
   const { userType } = useAuth();
@@ -96,6 +97,9 @@ const Blog = () => {
   return (
     <div className="blog-container">
       <div className="blog-header">
+        <div className="header-icon">
+          <BookOpen size={48} />
+        </div>
         <h1>Frequently Asked Questions</h1>
         <p>Find answers to common questions about using EduNet.ai</p>
       </div>
@@ -103,49 +107,58 @@ const Blog = () => {
       <div className="blog-content">
         {/* Search Bar */}
         <div className="search-container">
-          <input
-            type="text"
-            placeholder="Search FAQs..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
-          />
-        </div>
-
-        {/* Category Filter */}
-        <div className="category-filter">
-          <h3>Filter by Category:</h3>
-          <div className="category-buttons">
-            {categories.map(category => (
-              <button
-                key={category.id}
-                className={`category-btn ${activeCategory === category.id ? 'active' : ''}`}
-                onClick={() => setActiveCategory(category.id)}
-              >
-                {category.name}
-              </button>
-            ))}
+          <div className="search-input-wrapper">
+            <Search className="search-icon" size={20} />
+            <input
+              type="text"
+              placeholder="Search FAQs..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="search-input"
+            />
           </div>
         </div>
 
-        {/* FAQ List */}
-        <div className="faq-list">
-          {filteredFaqs.length > 0 ? (
-            filteredFaqs.map(faq => (
-              <div key={faq.id} className="faq-item">
-                <h3 className="faq-question">{faq.question}</h3>
-                <p className="faq-answer">{faq.answer}</p>
-                <div className="faq-meta">
-                  <span className="faq-category">{categories.find(c => c.id === faq.category)?.name}</span>
-                  <span className="faq-date">{new Date(faq.date).toLocaleDateString()}</span>
-                </div>
+        <div className="blog-layout">
+          {/* Category Filter - Left Column */}
+          <div className="category-column">
+            <div className="category-filter">
+              <h3>Filter by Category:</h3>
+              <div className="category-buttons">
+                {categories.map(category => (
+                  <button
+                    key={category.id}
+                    className={`category-btn ${activeCategory === category.id ? 'active' : ''}`}
+                    onClick={() => setActiveCategory(category.id)}
+                  >
+                    {category.name}
+                  </button>
+                ))}
               </div>
-            ))
-          ) : (
-            <div className="no-results">
-              <p>No FAQs found matching your search criteria.</p>
             </div>
-          )}
+          </div>
+
+          {/* FAQ List - Right Column */}
+          <div className="faq-column">
+            <div className="faq-list">
+              {filteredFaqs.length > 0 ? (
+                filteredFaqs.map(faq => (
+                  <div key={faq.id} className="faq-item">
+                    <h3 className="faq-question">{faq.question}</h3>
+                    <p className="faq-answer">{faq.answer}</p>
+                    <div className="faq-meta">
+                      <span className="faq-category">{categories.find(c => c.id === faq.category)?.name}</span>
+                      <span className="faq-date">{new Date(faq.date).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="no-results">
+                  <p>No FAQs found matching your search criteria.</p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
