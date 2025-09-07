@@ -14,7 +14,10 @@ import {
   Play,
   CheckCircle,
   Award,
-  Loader
+  Loader,
+  LayoutDashboard,
+  GraduationCap,
+  FileText
 } from 'lucide-react';
 
 const StudentDashboard = () => {
@@ -27,6 +30,7 @@ const StudentDashboard = () => {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [activeSection, setActiveSection] = useState('overview');
 
   // Fetch courses on component mount
   useEffect(() => {
@@ -315,6 +319,50 @@ const StudentDashboard = () => {
           )}
         </section>
       </div>
+
+      <nav className="dashboard-nav">
+        <button 
+          className={activeSection === 'overview' ? 'active' : ''} 
+          onClick={() => setActiveSection('overview')}
+        >
+          <LayoutDashboard className="nav-icon" />
+          Overview
+        </button>
+        <button 
+          className={activeSection === 'courses' ? 'active' : ''} 
+          onClick={() => setActiveSection('courses')}
+        >
+          <BookOpen className="nav-icon" />
+          My Courses
+        </button>
+        <button 
+          className={activeSection === 'enrolled' ? 'active' : ''} 
+          onClick={() => setActiveSection('enrolled')}
+        >
+          <GraduationCap className="nav-icon" />
+          Enrolled Courses
+        </button>
+        <button 
+          className={activeSection === 'browse' ? 'active' : ''} 
+          onClick={() => setActiveSection('browse')}
+        >
+          <Search className="nav-icon" />
+          Browse Courses
+        </button>
+        <button 
+          className={activeSection === 'blog' ? 'active' : ''} 
+          onClick={() => setActiveSection('blog')}
+        >
+          <FileText className="nav-icon" />
+          FAQ & Help
+        </button>
+      </nav>
+
+      {activeSection === 'blog' && (
+        <div className="blog-section">
+          <iframe src="/blog" title="Blog" className="blog-iframe"></iframe>
+        </div>
+      )}
     </div>
   );
 };

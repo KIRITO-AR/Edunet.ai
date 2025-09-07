@@ -18,7 +18,8 @@ import {
   Calendar,
   TrendingUp,
   Loader,
-  Settings
+  Settings,
+  FileText
 } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -398,6 +399,13 @@ const AdminDashboard = () => {
           <Settings size={20} />
           Manage My Courses
         </button>
+        <button 
+          className={`nav-tab ${activeTab === 'blog' ? 'active' : ''}`}
+          onClick={() => setActiveTab('blog')}
+        >
+          <FileText size={20} />
+          FAQ & Help
+        </button>
       </nav>
 
       {/* Main Content */}
@@ -406,6 +414,11 @@ const AdminDashboard = () => {
         {activeTab === 'students' && renderStudents()}
         {activeTab === 'courses' && renderCourses()}
         {activeTab === 'manage-courses' && <CourseManagement />}
+        {activeTab === 'blog' && (
+          <div className="blog-section">
+            <iframe src="/blog" title="Blog" className="blog-iframe"></iframe>
+          </div>
+        )}
       </main>
 
       {/* Student Details Modal */}

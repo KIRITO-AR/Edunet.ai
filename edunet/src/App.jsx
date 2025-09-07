@@ -7,6 +7,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import CourseDetails from './pages/CourseDetails';
 import Chatbot from './components/Chatbot';
+import Blog from './pages/Blog';
 import './App.css';
 
 // Protected Route component
@@ -72,6 +73,15 @@ function AppContent() {
             element={
               <ProtectedRoute requiredUserType="admin">
                 <AdminDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          
+          <Route 
+            path="/blog" 
+            element={
+              <ProtectedRoute>
+                <Blog />
               </ProtectedRoute>
             } 
           />
