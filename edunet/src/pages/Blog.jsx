@@ -96,6 +96,17 @@ const Blog = () => {
     return matchesCategory && matchesSearch;
   });
 
+  // Handle back navigation with fallback
+  const handleBack = () => {
+    // Check if there's history to go back to
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      // Fallback to dashboard for students or admin panel for admins
+      navigate(userType === 'admin' ? '/admin' : '/dashboard');
+    }
+  };
+
   return (
     <div className="blog-container">
       <div className="blog-header">
@@ -103,7 +114,7 @@ const Blog = () => {
           <BookOpen size={48} />
         </div>
         <div className="header-navigation">
-          <button className="back-button" onClick={() => navigate(-1)}>
+          <button className="back-button" onClick={handleBack}>
             <ArrowLeft size={20} />
             Back
           </button>
