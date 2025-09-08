@@ -279,6 +279,63 @@ export const healthCheck = async () => {
   return handleResponse(response);
 };
 
+// Query API calls
+export const queryAPI = {
+  // Create a new query
+  createQuery: async (queryData) => {
+    const response = await fetch(`${API_BASE_URL}/queries`, {
+      method: 'POST',
+      headers: getHeaders(true),
+      body: JSON.stringify(queryData),
+    });
+    return handleResponse(response);
+  },
+
+  // Get all queries (admin)
+  getQueries: async (filters = {}) => {
+    const params = new URLSearchParams(filters);
+    const response = await fetch(`${API_BASE_URL}/queries?${params}`, {
+      headers: getHeaders(true),
+    });
+    return handleResponse(response);
+  },
+
+  // Get my queries (student)
+  getMyQueries: async () => {
+    const response = await fetch(`${API_BASE_URL}/queries/my-queries`, {
+      headers: getHeaders(true),
+    });
+    return handleResponse(response);
+  },
+
+  // Get single query
+  getQuery: async (queryId) => {
+    const response = await fetch(`${API_BASE_URL}/queries/${queryId}`, {
+      headers: getHeaders(true),
+    });
+    return handleResponse(response);
+  },
+
+  // Update query (admin)
+  updateQuery: async (queryId, queryData) => {
+    const response = await fetch(`${API_BASE_URL}/queries/${queryId}`, {
+      method: 'PUT',
+      headers: getHeaders(true),
+      body: JSON.stringify(queryData),
+    });
+    return handleResponse(response);
+  },
+
+  // Delete query (admin)
+  deleteQuery: async (queryId) => {
+    const response = await fetch(`${API_BASE_URL}/queries/${queryId}`, {
+      method: 'DELETE',
+      headers: getHeaders(true),
+    });
+    return handleResponse(response);
+  },
+};
+
 // Default export with unified API interface
 const api = {
   // Auth methods
@@ -327,6 +384,14 @@ const api = {
     const token = localStorage.getItem('token');
     return adminAPI.getCourseAnalytics(token);
   },
+
+  // Query methods
+  createQuery: queryAPI.createQuery,
+  getQueries: queryAPI.getQueries,
+  getMyQueries: queryAPI.getMyQueries,
+  getQuery: queryAPI.getQuery,
+  updateQuery: queryAPI.updateQuery,
+  deleteQuery: queryAPI.deleteQuery,
 
   // Health check
   healthCheck: () => healthCheck()

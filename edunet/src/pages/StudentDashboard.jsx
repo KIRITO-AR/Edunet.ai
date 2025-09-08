@@ -21,6 +21,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import Blog from './Blog';
+import QueryManagement from '../components/QueryManagement';
 
 const StudentDashboard = () => {
   const { user, logout } = useAuth();

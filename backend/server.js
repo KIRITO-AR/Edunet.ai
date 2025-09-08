@@ -24,6 +24,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/courses', require('./routes/courses'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/queries', require('./routes/queries'));
 
 // Health check route
 app.get('/api/health', (req, res) => {
