@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider } from './contexts/AuthContext.jsx';
 import { useAuth } from './hooks/useAuth';
 import Login from './pages/Login';
 import StudentDashboard from './pages/StudentDashboard';

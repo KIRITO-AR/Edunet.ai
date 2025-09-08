@@ -39,31 +39,31 @@ const AdminDashboard = () => {
 
   const fetchDashboardData = useCallback(async () => {
     try {
-      if (!user || !user.token) {
-        throw new Error('No authentication token found');
+      if (!user) {
+        throw new Error('User not authenticated');
       }
 
       setLoading(true);
       setError(null);
 
       const [coursesResponse, statsResponse, studentsResponse] = await Promise.all([
-        coursesAPI.getCourses(user.token),
-        coursesAPI.getCourseStats(user.token),
-        adminAPI.getUsers({ role: 'student' }, user.token)
+        coursesAPI.getCourses(),
+        coursesAPI.getCourseStats(),
+        adminAPI.getUsers({ role: 'student' })
       ]);
 
       setCourses(coursesResponse.data);
       setCourseStats(statsResponse.data);
       setStudents(studentsResponse.data);
     } catch (err) {
-      const errorMessage = err.message === 'No authentication token found'
+      const errorMessage = err.message === 'User not authenticated'
         ? 'Please log in again to continue'
         : 'Failed to fetch dashboard data';
       
       setError(errorMessage);
       console.error('Error fetching dashboard data:', err);
       
-      if (err.message.includes('token') || err.message.includes('unauthorized')) {
+      if (err.message.includes('token') || err.message.includes('unauthorized') || err.message.includes('authentication')) {
         logout();
         navigate('/login');
       }

@@ -1,9 +1,9 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { authAPI } from '../services/api';
+import { AuthContext } from './AuthContext';
 
-export const AuthContext = createContext();
-
-export const AuthProvider = ({ children }) => {
+// AuthProvider component
+export function AuthProvider({ children }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userType, setUserType] = useState(null);
   const [user, setUser] = useState(null);
@@ -132,4 +132,4 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
+}

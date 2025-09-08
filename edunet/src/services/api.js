@@ -44,7 +44,7 @@ const handleResponse = async (response) => {
   
   try {
     data = await response.json();
-  } catch (err) {
+  } catch {
     throw new Error('Invalid response format from server');
   }
   
@@ -122,7 +122,9 @@ export const coursesAPI = {
 
   // Get course statistics
   getCourseStats: async () => {
-    const response = await fetch(`${API_BASE_URL}/courses/stats`);
+    const response = await fetch(`${API_BASE_URL}/courses/stats`, {
+      headers: getHeaders(true),
+    });
     return handleResponse(response);
   },
 
@@ -219,55 +221,44 @@ export const coursesAPI = {
 // Admin API calls
 export const adminAPI = {
   // Get all users
-  getUsers: async (filters = {}, token) => {
+  getUsers: async (filters = {}) => {
     const params = new URLSearchParams(filters);
     const response = await fetch(`${API_BASE_URL}/admin/users?${params}`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
     });
     return handleResponse(response);
   },
 
   // Get user by ID
-  getUserById: async (userId, token) => {
+  getUserById: async (userId) => {
     const response = await fetch(`${API_BASE_URL}/admin/users/${userId}`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
     });
     return handleResponse(response);
   },
 
   // Update user status
-  updateUserStatus: async (userId, status, token) => {
+  updateUserStatus: async (userId, status) => {
     const response = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
       body: JSON.stringify({ status }),
     });
     return handleResponse(response);
   },
 
   // Get analytics
-  getAnalytics: async (token) => {
+  getAnalytics: async () => {
     const response = await fetch(`${API_BASE_URL}/admin/analytics`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
     });
     return handleResponse(response);
   },
 
   // Get course analytics
-  getCourseAnalytics: async (token) => {
+  getCourseAnalytics: async () => {
     const response = await fetch(`${API_BASE_URL}/admin/courses/analytics`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: getHeaders(true),
     });
     return handleResponse(response);
   },
@@ -364,26 +355,11 @@ const api = {
   deleteCourse: coursesAPI.deleteCourse,
 
   // Admin methods
-  getUsers: (filters) => {
-    const token = localStorage.getItem('token');
-    return adminAPI.getUsers(filters, token);
-  },
-  getUserById: (userId) => {
-    const token = localStorage.getItem('token');
-    return adminAPI.getUserById(userId, token);
-  },
-  updateUserStatus: (userId, status) => {
-    const token = localStorage.getItem('token');
-    return adminAPI.updateUserStatus(userId, status, token);
-  },
-  getAnalytics: () => {
-    const token = localStorage.getItem('token');
-    return adminAPI.getAnalytics(token);
-  },
-  getCourseAnalytics: () => {
-    const token = localStorage.getItem('token');
-    return adminAPI.getCourseAnalytics(token);
-  },
+  getUsers: (filters) => adminAPI.getUsers(filters),
+  getUserById: (userId) => adminAPI.getUserById(userId),
+  updateUserStatus: (userId, status) => adminAPI.updateUserStatus(userId, status),
+  getAnalytics: () => adminAPI.getAnalytics(),
+  getCourseAnalytics: () => adminAPI.getCourseAnalytics(),
 
   // Query methods
   createQuery: queryAPI.createQuery,
