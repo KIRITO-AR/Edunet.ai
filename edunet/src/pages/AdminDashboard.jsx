@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth';
 import { coursesAPI, adminAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import CourseManagement from '../components/CourseManagement';
+import AdminQueryManagement from '../components/AdminQueryManagement';
 import Blog from './Blog';
 import { 
   LogOut, 
@@ -20,7 +21,8 @@ import {
   TrendingUp,
   Loader,
   Settings,
-  FileText
+  FileText,
+  MessageCircle
 } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -401,6 +403,13 @@ const AdminDashboard = () => {
           Manage My Courses
         </button>
         <button 
+          className={`nav-tab ${activeTab === 'queries' ? 'active' : ''}`}
+          onClick={() => setActiveTab('queries')}
+        >
+          <MessageCircle size={20} />
+          Query Management
+        </button>
+        <button 
           className={`nav-tab ${activeTab === 'blog' ? 'active' : ''}`}
           onClick={() => setActiveTab('blog')}
         >
@@ -415,6 +424,7 @@ const AdminDashboard = () => {
         {activeTab === 'students' && renderStudents()}
         {activeTab === 'courses' && renderCourses()}
         {activeTab === 'manage-courses' && <CourseManagement />}
+        {activeTab === 'queries' && <AdminQueryManagement />}
         {activeTab === 'blog' && (
           <div className="blog-section">
             <Blog />

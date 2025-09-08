@@ -213,39 +213,13 @@ const updateQuery = async (req, res) => {
     await query.save();
 
     // If query is resolved, send email notification to student
-    if (query.status === 'resolved') {
+    if (query.status === 'resolved' && query.response) {
       try {
-        // Configure nodemailer with SMTP settings from environment variables
-        const transporter = nodemailer.createTransporter({
-          host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-          port: process.env.EMAIL_PORT || 587,
-          secure: false, // true for 465, false for other ports
-          auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS
-          }
-        });
-
-        // Define email options
-        const mailOptions = {
-          from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
-          to: query.studentEmail,
-          subject: `Your query has been resolved - ${query.subject}`,
-          text: `Hello ${query.studentName},
-        
-Your query with subject "${query.subject}" has been resolved.
-        
-Response from admin:
-${query.response}
-
-Thank you for using EduNet.ai!`
-        };
-
-        // Send email
-        await transporter.sendMail(mailOptions);
+        await sendQueryResolvedEmail(query);
         console.log('Email notification sent successfully to:', query.studentEmail);
       } catch (emailError) {
         console.error('Email notification error:', emailError);
+        // Don't fail the update if email fails
       }
     }
 
@@ -298,6 +272,102 @@ const deleteQuery = async (req, res) => {
       error: error.message 
     });
   }
+};
+
+// Email service function
+const sendQueryResolvedEmail = async (query) => {
+  // Configure nodemailer with SMTP settings from environment variables
+  const transporter = nodemailer.createTransporter({
+    host: process.env.EMAIL_HOST || 'smtp.gmail.com',
+    port: process.env.EMAIL_PORT || 587,
+    secure: false, // true for 465, false for other ports
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS
+    }
+  });
+
+  // Create HTML email template
+  const htmlTemplate = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background-color: #4f46e5; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+            .content { background-color: #f8f9fa; padding: 20px; border-radius: 0 0 8px 8px; }
+            .query-info { background-color: white; padding: 15px; border-radius: 5px; margin: 15px 0; }
+            .response-box { background-color: #e7f3ff; padding: 15px; border-left: 4px solid #4f46e5; margin: 15px 0; }
+            .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #666; }
+            .btn { display: inline-block; background-color: #4f46e5; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h2>🎉 Your Query Has Been Resolved!</h2>
+                <p>EduNet.ai Support Team</p>
+            </div>
+            <div class="content">
+                <p>Hello <strong>${query.studentName}</strong>,</p>
+                
+                <p>We're happy to inform you that your query has been resolved by our support team.</p>
+                
+                <div class="query-info">
+                    <h3>📝 Query Details:</h3>
+                    <p><strong>Subject:</strong> ${query.subject}</p>
+                    <p><strong>Submitted on:</strong> ${new Date(query.createdAt).toLocaleDateString()}</p>
+                    <p><strong>Resolved on:</strong> ${new Date(query.resolvedAt).toLocaleDateString()}</p>
+                    ${query.courseTitle ? `<p><strong>Related Course:</strong> ${query.courseTitle}</p>` : ''}
+                </div>
+                
+                <div class="response-box">
+                    <h3>💬 Admin Response:</h3>
+                    <p>${query.response}</p>
+                    ${query.respondedByName ? `<p><em>- ${query.respondedByName}</em></p>` : ''}
+                </div>
+                
+                <p>If you have any additional questions or need further assistance, please don't hesitate to submit a new query through your student dashboard.</p>
+                
+                <p style="text-align: center;">
+                    <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/student-dashboard" class="btn">Go to Dashboard</a>
+                </p>
+                
+                <div class="footer">
+                    <p>Thank you for using EduNet.ai!</p>
+                    <p>This is an automated message. Please do not reply to this email.</p>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+  `;
+
+  // Define email options
+  const mailOptions = {
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+    to: query.studentEmail,
+    subject: `✅ Query Resolved: ${query.subject} - EduNet.ai`,
+    text: `Hello ${query.studentName},
+
+Your query with subject "${query.subject}" has been resolved.
+
+Response from admin:
+${query.response}
+
+Resolved by: ${query.respondedByName || 'Support Team'}
+Resolved on: ${new Date(query.resolvedAt).toLocaleDateString()}
+
+Thank you for using EduNet.ai!
+
+Best regards,
+EduNet.ai Support Team`,
+    html: htmlTemplate
+  };
+
+  // Send email
+  await transporter.sendMail(mailOptions);
 };
 
 module.exports = {

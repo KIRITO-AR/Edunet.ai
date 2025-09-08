@@ -18,7 +18,8 @@ import {
   LayoutDashboard,
   GraduationCap,
   FileText,
-  ArrowLeft
+  ArrowLeft,
+  MessageCircle
 } from 'lucide-react';
 import Blog from './Blog';
 import QueryManagement from '../components/QueryManagement';
@@ -359,6 +360,13 @@ const StudentDashboard = () => {
           <FileText className="nav-icon" />
           FAQ & Help
         </button>
+        <button 
+          className={activeSection === 'queries' ? 'active' : ''} 
+          onClick={() => setActiveSection('queries')}
+        >
+          <MessageCircle className="nav-icon" />
+          My Queries
+        </button>
       </nav>
 
       {activeSection === 'blog' && (
@@ -372,6 +380,20 @@ const StudentDashboard = () => {
             <p>Find answers to common questions about using EduNet.ai</p>
           </div>
           <Blog />
+        </div>
+      )}
+
+      {activeSection === 'queries' && (
+        <div className="queries-section">
+          <div className="queries-header">
+            <button className="back-button" onClick={() => setActiveSection('overview')}>
+              <ArrowLeft size={20} />
+              Back to Dashboard
+            </button>
+            <h2>Query Management</h2>
+            <p>Submit and track your queries and get help from our support team</p>
+          </div>
+          <QueryManagement />
         </div>
       )}
     </div>
