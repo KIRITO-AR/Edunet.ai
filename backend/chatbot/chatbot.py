@@ -81,7 +81,8 @@ class EduNetChatbot:
             if course_data:
                 prompt += f"\nCurrent course context: {course_data}"
             
-            prompt += f"\nUser query: {query}"
+            sanitized_query = query.replace("\n", " ")
+            prompt += f"\nUser query: {sanitized_query}"
             
             # Generate response using Gemini
             response = model.generate_content(prompt)
